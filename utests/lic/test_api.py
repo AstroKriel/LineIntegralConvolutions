@@ -156,17 +156,45 @@ class TestComputeLic_Invariances(unittest.TestCase):
             ),
         )
 
-    def test_zero_field_gives_zero_lic(
+    def test_mirrored_domain_gives_mirrored_lic(
         self,
     ):
+        ## flipping the rows and the row component maps every streamline onto its mirror image, pixel for pixel
+        vfield = create_vfield(dtype=numpy.float64)
+        sfield_in = create_sfield(dtype=numpy.float64)
+        mirrored_vfield = numpy.stack([vfield[0, ::-1], -vfield[1, ::-1]])
+        for use_periodic_BCs in (True, False):
+            with self.subTest(use_periodic_BCs=use_periodic_BCs):
+                sfield = lic.compute_lic(
+                    vfield=vfield,
+                    sfield_in=sfield_in,
+                    streamlength=STREAMLENGTH,
+                    use_periodic_BCs=use_periodic_BCs,
+                )
+                mirrored_sfield = lic.compute_lic(
+                    vfield=mirrored_vfield,
+                    sfield_in=sfield_in[::-1].copy(),
+                    streamlength=STREAMLENGTH,
+                    use_periodic_BCs=use_periodic_BCs,
+                )
+                numpy.testing.assert_array_equal(
+                    mirrored_sfield[::-1],
+                    sfield,
+                )
+
+    def test_zero_field_returns_seed(
+        self,
+    ):
+        ## every streamline stalls in its starting pixel, which still counts itself
+        sfield_in = create_sfield(dtype=numpy.float64)
         sfield = lic.compute_lic(
             vfield=numpy.zeros((2, NUM_CELLS, NUM_CELLS)),
-            sfield_in=create_sfield(dtype=numpy.float64),
+            sfield_in=sfield_in,
             streamlength=STREAMLENGTH,
         )
         numpy.testing.assert_array_equal(
             sfield,
-            numpy.zeros((NUM_CELLS, NUM_CELLS)),
+            sfield_in.astype(numpy.float32),
         )
 
 
