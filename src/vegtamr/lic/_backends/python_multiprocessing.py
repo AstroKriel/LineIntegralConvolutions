@@ -52,30 +52,14 @@ def _process_row(
     _, num_cols = vfield_shape[1], vfield_shape[2]
     row_sfield = numpy.zeros(num_cols, dtype=numpy.float32)
     for col_index in range(num_cols):
-        forward_sum, forward_total = _advect_streamlines.advect_streamline(
+        row_sfield[col_index] = _advect_streamlines.compute_pixel_intensity(
             vfield=vfield,
             sfield_in=sfield_in,
-            start_row=row_index,
-            start_col=col_index,
-            direction_sign=+1,
+            row_index=row_index,
+            col_index=col_index,
             streamlength=streamlength,
             use_periodic_BCs=use_periodic_BCs,
         )
-        backward_sum, backward_total = _advect_streamlines.advect_streamline(
-            vfield=vfield,
-            sfield_in=sfield_in,
-            start_row=row_index,
-            start_col=col_index,
-            direction_sign=-1,
-            streamlength=streamlength,
-            use_periodic_BCs=use_periodic_BCs,
-        )
-        total_sum = forward_sum + backward_sum
-        total_weight = forward_total + backward_total
-        if total_weight > 0.0:
-            row_sfield[col_index] = total_sum / total_weight
-        else:
-            row_sfield[col_index] = 0.0
     vfield_shared_memory.close()
     sfield_shared_memory.close()
     return row_index, row_sfield

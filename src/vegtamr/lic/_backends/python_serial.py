@@ -34,30 +34,14 @@ def compute_lic_pass(
     sfield_out = numpy.zeros((num_rows, num_cols), dtype=numpy.float32)
     for row_index in range(num_rows):
         for col_index in range(num_cols):
-            forward_sum, forward_total = _advect_streamlines.advect_streamline(
+            sfield_out[row_index, col_index] = _advect_streamlines.compute_pixel_intensity(
                 vfield=vfield,
                 sfield_in=sfield_in,
-                start_row=row_index,
-                start_col=col_index,
-                direction_sign=+1,
+                row_index=row_index,
+                col_index=col_index,
                 streamlength=streamlength,
                 use_periodic_BCs=use_periodic_BCs,
             )
-            backward_sum, backward_total = _advect_streamlines.advect_streamline(
-                vfield=vfield,
-                sfield_in=sfield_in,
-                start_row=row_index,
-                start_col=col_index,
-                direction_sign=-1,
-                streamlength=streamlength,
-                use_periodic_BCs=use_periodic_BCs,
-            )
-            total_sum = forward_sum + backward_sum
-            total_weight = forward_total + backward_total
-            if total_weight > 0.0:
-                sfield_out[row_index, col_index] = total_sum / total_weight
-            else:
-                sfield_out[row_index, col_index] = 0.0
     return sfield_out
 
 

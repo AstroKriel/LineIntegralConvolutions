@@ -21,6 +21,8 @@ class Backends(str, Enum):
 
     PYTHON_SERIAL = "python-serial"
     PYTHON_MULTIPROCESSING = "python-multiprocessing"
+    NUMBA_SERIAL = "numba-serial"
+    NUMBA_PARALLEL = "numba-parallel"
     RUST_SERIAL = "rust-serial"
 
 

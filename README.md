@@ -97,7 +97,6 @@ sfield = lic.compute_lic_with_postprocessing(
     use_filter=True,
     filter_sigma=5e-2 * num_cells,  # tube thickness
     use_equalize=True,
-    backend="rust-serial",
 )
 
 ## and now plot!
@@ -127,15 +126,19 @@ By default `seed_smoothing_sigma` scales with the size of the domain, but you ar
 
 ## Backends
 
-Both `compute_lic` and `compute_lic_with_postprocessing` take a `backend` argument. The default, `"rust-serial"`, is the fastest; the others are there to compare different ways of running the same LIC pass. Each backend is named `<how the kernel runs>-<how pixels are scheduled>`, and `lic.Backends` lists them all.
+Both `compute_lic` and `compute_lic_with_postprocessing` take a `backend` argument. The default, `"numba-parallel"`, is the fastest; the others are there to compare different ways of running the same LIC pass. Each backend is named `<how the kernel runs>-<how pixels are scheduled>`, and `lic.Backends` lists them all.
 
 | Backend | How the kernel runs | How pixels are scheduled |
 |---|---|---|
 | `python-serial` | interpreted Python | one at a time |
 | `python-multiprocessing` | interpreted Python | rows spread over a pool of processes |
+| `numba-serial` | compiled from the Python kernel by [Numba](https://numba.pydata.org/) | one at a time |
+| `numba-parallel` | compiled from the Python kernel by [Numba](https://numba.pydata.org/) | rows spread over threads |
 | `rust-serial` | pre-compiled Rust, via [rLIC](https://github.com/neutrinoceros/rLIC) | one at a time |
 
-The `python-*` backends share one streamline kernel (`_advect_streamlines.py`), so they give identical results. `rust-serial` uses its own kernel and gives a visibly different texture; the `python-*` backends are the more accurate choice for final figures. `demos/demo_backends.py` times one pass with every backend.
+The `python-*` and `numba-*` backends share one streamline kernel (`_advect_streamlines.py`), so they give identical results. `rust-serial` uses its own kernel and gives a visibly different texture.
+
+The `numba-*` backends compile the kernel on their first call (a few seconds per input dtype) and cache it on disk, so later calls start straight away. `numba-parallel` uses every core by default; set the `NUMBA_NUM_THREADS` environment variable to use fewer. To step through the kernel with a debugger, set `NUMBA_DISABLE_JIT=1` and it runs as plain Python. `demos/demo_backends.py` times one pass with every backend.
 
 ## File structure
 
@@ -153,6 +156,8 @@ LineIntegralConvolutions/  # project root
 │       │   └── _backends/  # ways to compute one LIC pass
 │       │       ├── __init__.py
 │       │       ├── backend_types.py  # `Backends` options
+│       │       ├── numba_parallel.py  # compiled, rows over threads
+│       │       ├── numba_serial.py  # compiled, one pixel at a time
 │       │       ├── python_multiprocessing.py  # interpreted, rows over a process pool
 │       │       ├── python_serial.py  # interpreted, one pixel at a time
 │       │       └── rust_serial.py  # adapter for rLIC
@@ -174,7 +179,7 @@ LineIntegralConvolutions/  # project root
 
 ## Acknowledgements
 
-Both the fast (pre-compiled Rust) LIC backend, [rLIC](https://github.com/neutrinoceros/rLIC) (which this repo uses by default), and the histogram-equalization backend, [ahe](https://github.com/neutrinoceros/ahe), were implemented by Dr. Clément Robert ([@neutrinoceros](https://github.com/neutrinoceros)). Special thanks also go to Dr. James Beattie ([@AstroJames](https://github.com/AstroJames)) for highlighting how iteration, high-pass filtering, and histogram normalisation improve the final result. Finally, Dr. Philip Mocz ([@pmocz](https://github.com/pmocz)) provided lots of helpful suggestions in restructuring and improving the codebase.
+Both the pre-compiled Rust LIC backend, [rLIC](https://github.com/neutrinoceros/rLIC), and the histogram-equalization backend, [ahe](https://github.com/neutrinoceros/ahe), were implemented by Dr. Clément Robert ([@neutrinoceros](https://github.com/neutrinoceros)). Special thanks also go to Dr. James Beattie ([@AstroJames](https://github.com/AstroJames)) for highlighting how iteration, high-pass filtering, and histogram normalisation improve the final result. Finally, Dr. Philip Mocz ([@pmocz](https://github.com/pmocz)) provided lots of helpful suggestions in restructuring and improving the codebase.
 
 ## License
 

@@ -45,7 +45,6 @@ def main() -> None:
         use_filter=True,
         filter_sigma=5e-2 * num_cells,  # approx width of LIC tubes
         use_equalize=True,
-        backend="rust-serial",
     )
     elapsed_time = time.perf_counter() - start_time
     print(f"LIC execution took {elapsed_time:.3f} seconds.")

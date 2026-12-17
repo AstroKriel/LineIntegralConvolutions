@@ -20,6 +20,7 @@ from vegtamr.utils import vfields
 ##
 
 ## kept small, since the serial python backend takes several seconds even here
+## the first run also times the one-off compile of the numba backends; later runs load it from the cache
 NUM_CELLS = 128
 
 ##

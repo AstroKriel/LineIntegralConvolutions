@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 dependencies = [
   "ahe>=0.1.0",
   "matplotlib>=3.10.1",
+  "numba>=0.68.1",
   "rlic>=0.5.1",
   "scipy>=1.15.2",
 ]

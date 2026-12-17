@@ -10,6 +10,7 @@
 
 ## third-party
 import numpy
+from numba import extending as numba_extending
 
 ##
 ## === CONSTANTS
@@ -22,9 +23,11 @@ EPSILON = 1e-12
 ## === LIC IMPLEMENTATION
 ##
 
+## `register_jitable` runs these interpreted from python and compiled from numba; numba rejects keyword-only `*,`
 
+
+@numba_extending.register_jitable
 def taper_pixel_contribution(
-    *,
     streamlength: int,
     step_index: int,
 ) -> float:
@@ -32,9 +35,9 @@ def taper_pixel_contribution(
     return 0.5 * (1 + numpy.cos(numpy.pi * step_index / streamlength))
 
 
+@numba_extending.register_jitable
 def interpolate_bilinear(
     vfield: numpy.ndarray,
-    *,
     row: float,
     col: float,
 ) -> tuple[float, float]:
@@ -64,9 +67,9 @@ def interpolate_bilinear(
     return interpolated_vfield_comp_col, interpolated_vfield_comp_row
 
 
+@numba_extending.register_jitable
 def advect_streamline(
     vfield: numpy.ndarray,
-    *,
     sfield_in: numpy.ndarray,
     start_row: int,
     start_col: int,
@@ -80,7 +83,8 @@ def advect_streamline(
     """
     weighted_sum = 0.0
     total_weight = 0.0
-    row_float, col_float = start_row, start_col
+    row_float = float(start_row)
+    col_float = float(start_col)
     num_rows, num_cols = vfield.shape[1], vfield.shape[2]
     for step_index in range(streamlength):
         row_int = int(numpy.floor(row_float))
@@ -128,6 +132,42 @@ def advect_streamline(
         weighted_sum += contribution_weight * sfield_in[row_int, col_int]
         total_weight += contribution_weight
     return weighted_sum, total_weight
+
+
+@numba_extending.register_jitable
+def compute_pixel_intensity(
+    vfield: numpy.ndarray,
+    sfield_in: numpy.ndarray,
+    row_index: int,
+    col_index: int,
+    streamlength: int,
+    use_periodic_BCs: bool,
+) -> float:
+    """Return the LIC intensity at pixel (`row_index`, `col_index`): the tapered mean of `sfield_in` along both directions."""
+    forward_sum, forward_weight = advect_streamline(
+        vfield=vfield,
+        sfield_in=sfield_in,
+        start_row=row_index,
+        start_col=col_index,
+        direction_sign=+1,
+        streamlength=streamlength,
+        use_periodic_BCs=use_periodic_BCs,
+    )
+    backward_sum, backward_weight = advect_streamline(
+        vfield=vfield,
+        sfield_in=sfield_in,
+        start_row=row_index,
+        start_col=col_index,
+        direction_sign=-1,
+        streamlength=streamlength,
+        use_periodic_BCs=use_periodic_BCs,
+    )
+    total_sum = forward_sum + backward_sum
+    total_weight = forward_weight + backward_weight
+    if total_weight > 0.0:
+        return total_sum / total_weight
+    else:
+        return 0.0
 
 
 ## } MODULE

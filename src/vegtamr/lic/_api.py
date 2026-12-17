@@ -15,6 +15,8 @@ import numpy
 from vegtamr.lic import _postprocess
 from vegtamr.lic._backends import (
     backend_types,
+    numba_parallel,
+    numba_serial,
     python_multiprocessing,
     python_serial,
     rust_serial,
@@ -87,6 +89,20 @@ def _compute_lic_pass(
             streamlength=streamlength,
             use_periodic_BCs=use_periodic_BCs,
         )
+    elif backend is backend_types.Backends.NUMBA_SERIAL:
+        return numba_serial.compute_lic_pass(
+            vfield=vfield,
+            sfield_in=sfield_in,
+            streamlength=streamlength,
+            use_periodic_BCs=use_periodic_BCs,
+        )
+    elif backend is backend_types.Backends.NUMBA_PARALLEL:
+        return numba_parallel.compute_lic_pass(
+            vfield=vfield,
+            sfield_in=sfield_in,
+            streamlength=streamlength,
+            use_periodic_BCs=use_periodic_BCs,
+        )
     elif backend is backend_types.Backends.RUST_SERIAL:
         return rust_serial.compute_lic_pass(
             vfield=vfield,
@@ -111,7 +127,7 @@ def compute_lic(
     seed_sfield: int | None = 42,
     seed_smoothing_sigma: float | None = None,
     use_periodic_BCs: bool = True,
-    backend: str | backend_types.Backends = backend_types.Backends.RUST_SERIAL,
+    backend: str | backend_types.Backends = backend_types.Backends.NUMBA_PARALLEL,
 ) -> numpy.ndarray:
     """
     Compute one Line Integral Convolution (LIC) pass for `vfield`.
@@ -170,7 +186,7 @@ def compute_lic_with_postprocessing(
     use_filter: bool = True,
     filter_sigma: float = 3.0,
     use_equalize: bool = True,
-    backend: str | backend_types.Backends = backend_types.Backends.RUST_SERIAL,
+    backend: str | backend_types.Backends = backend_types.Backends.NUMBA_PARALLEL,
     verbose: bool = True,
 ) -> numpy.ndarray:
     """

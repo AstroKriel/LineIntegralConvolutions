@@ -53,7 +53,6 @@ def main() -> None:
             use_filter=True,
             use_equalize=True,
             seed_smoothing_sigma=seed_smoothing_sigma,
-            backend="rust-serial",
             verbose=False,
         )
         print(f"Plotting axs_row[{col_index}]")
