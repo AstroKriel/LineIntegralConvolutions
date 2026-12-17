@@ -128,6 +128,8 @@ You can also control the width of the brush strokes by smoothing the initial fie
 
 By default `seed_smoothing_sigma` scales with the size of the domain, but you are free to tweak the value as you please; note, pushing it too high starts to introduce artefacts near saddle points.
 
+Streamlines wrap around the domain edges by default (`use_periodic_BCs=True`), which suits periodic fields like most turbulence simulations. If your field is not periodic, set `use_periodic_BCs=False` so streamlines stop at the edges instead of joining up with the opposite side. Only pixels within about one `streamlength` of an edge change; `demos/demo_boundaries.py` shows where.
+
 > **Note:** If you want a darker look without touching the underlying data, `plot_lic` also accepts `cmap_range`, e.g. `cmap_range=(0.0, 0.75)`; this restricts which portion of the colormap is used, so the full value range maps smoothly to the restricted color range without clipping.
 
 ## Backends
@@ -173,6 +175,7 @@ LineIntegralConvolutions/  # project root
 │           └── vfields.py  # example vector fields
 ├── demos/  # example scripts
 │   ├── demo_backends.py  # times one LIC pass with every backend
+│   ├── demo_boundaries.py  # demo of how periodic and open boundaries affect LIC output
 │   ├── demo_lic.py  # simple demo
 │   ├── demo_seed_smoothing.py  # demo of how seed_smoothing_sigma affects LIC output
 │   └── demo_streamlength.py  # demo of how streamlength and postprocessing affect LIC output
