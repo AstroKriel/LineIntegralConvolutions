@@ -1,0 +1,221 @@
+## { U-TEST
+
+##
+## === DEPENDENCIES
+##
+
+## stdlib
+import unittest
+
+## third-party
+import numpy
+
+## local
+from vegtamr import lic
+
+##
+## === CONSTANTS
+##
+
+NUM_CELLS = 32
+STREAMLENGTH = 8
+## every backend that runs the shared streamline kernel
+KERNEL_BACKENDS = [
+    lic.Backends.PYTHON_SERIAL,
+    lic.Backends.PYTHON_MULTIPROCESSING,
+    lic.Backends.NUMBA_SERIAL,
+    lic.Backends.NUMBA_PARALLEL,
+]
+
+##
+## === HELPER FUNCTIONS
+##
+
+
+def create_vfield(
+    *,
+    dtype: type,
+) -> numpy.ndarray:
+    """Return a smooth periodic field with saddles and o-points, so streamlines curve in every direction."""
+    coords = numpy.linspace(0.0, 2 * numpy.pi, NUM_CELLS, endpoint=False)
+    x_grid, y_grid = numpy.meshgrid(coords, coords, indexing="xy")
+    vfield = numpy.stack(
+        [
+            numpy.sin(y_grid) + 0.5 * numpy.cos(3 * x_grid),
+            numpy.sin(x_grid) - 0.3 * numpy.cos(2 * y_grid),
+        ],
+    )
+    return vfield.astype(dtype)
+
+
+def create_sfield(
+    *,
+    dtype: type,
+) -> numpy.ndarray:
+    return numpy.random.default_rng(0).random((NUM_CELLS, NUM_CELLS)).astype(dtype)
+
+
+##
+## === TEST SUITES
+##
+
+
+class TestComputeLic_BackendAgreement(unittest.TestCase):
+
+    def test_kernel_backends_are_bit_identical(
+        self,
+    ):
+        for dtype in (numpy.float32, numpy.float64):
+            for use_periodic_BCs in (True, False):
+                with self.subTest(
+                        dtype=dtype.__name__,
+                        use_periodic_BCs=use_periodic_BCs,
+                ):
+                    sfields = [
+                        lic.compute_lic(
+                            vfield=create_vfield(dtype=dtype),
+                            sfield_in=create_sfield(dtype=dtype),
+                            streamlength=STREAMLENGTH,
+                            use_periodic_BCs=use_periodic_BCs,
+                            backend=_backend,
+                        ) for _backend in KERNEL_BACKENDS
+                    ]
+                    for backend, sfield in zip(KERNEL_BACKENDS[1:], sfields[1:]):
+                        numpy.testing.assert_array_equal(
+                            sfield,
+                            sfields[0],
+                            err_msg=f"`{backend.value}` differs from `{KERNEL_BACKENDS[0].value}`",
+                        )
+
+    def test_rust_returns_finite_float_field(
+        self,
+    ):
+        sfield = lic.compute_lic(
+            vfield=create_vfield(dtype=numpy.float32),
+            sfield_in=create_sfield(dtype=numpy.float32),
+            streamlength=STREAMLENGTH,
+            backend=lic.Backends.RUST_SERIAL,
+        )
+        self.assertEqual(
+            sfield.shape,
+            (NUM_CELLS, NUM_CELLS),
+        )
+        self.assertTrue(numpy.all(numpy.isfinite(sfield)))
+
+
+class TestComputeLic_Invariances(unittest.TestCase):
+
+    def test_reversed_field_gives_same_lic(
+        self,
+    ):
+        ## reversing the field swaps the forward and backward streamlines, and their sum commutes exactly
+        vfield = create_vfield(dtype=numpy.float64)
+        sfield_in = create_sfield(dtype=numpy.float64)
+        for backend in KERNEL_BACKENDS:
+            with self.subTest(backend=backend.value):
+                numpy.testing.assert_array_equal(
+                    lic.compute_lic(
+                        vfield=-vfield,
+                        sfield_in=sfield_in,
+                        streamlength=STREAMLENGTH,
+                        backend=backend,
+                    ),
+                    lic.compute_lic(
+                        vfield=vfield,
+                        sfield_in=sfield_in,
+                        streamlength=STREAMLENGTH,
+                        backend=backend,
+                    ),
+                )
+
+    def test_weak_field_gives_same_lic(
+        self,
+    ):
+        ## a power of two rescales exactly, and 2^-42 puts every component below the stall threshold before normalising
+        vfield = create_vfield(dtype=numpy.float64)
+        sfield_in = create_sfield(dtype=numpy.float64)
+        weak_vfield = vfield * 2.0**-42
+        self.assertLess(
+            numpy.max(numpy.abs(weak_vfield)),
+            1e-12,
+        )
+        numpy.testing.assert_array_equal(
+            lic.compute_lic(
+                vfield=weak_vfield,
+                sfield_in=sfield_in,
+                streamlength=STREAMLENGTH,
+            ),
+            lic.compute_lic(
+                vfield=vfield,
+                sfield_in=sfield_in,
+                streamlength=STREAMLENGTH,
+            ),
+        )
+
+    def test_zero_field_gives_zero_lic(
+        self,
+    ):
+        sfield = lic.compute_lic(
+            vfield=numpy.zeros((2, NUM_CELLS, NUM_CELLS)),
+            sfield_in=create_sfield(dtype=numpy.float64),
+            streamlength=STREAMLENGTH,
+        )
+        numpy.testing.assert_array_equal(
+            sfield,
+            numpy.zeros((NUM_CELLS, NUM_CELLS)),
+        )
+
+
+class TestComputeLic_InputValidation(unittest.TestCase):
+
+    def test_rejects_2d_vfield(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            lic.compute_lic(vfield=numpy.zeros((NUM_CELLS, NUM_CELLS)))
+
+    def test_rejects_three_components(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            lic.compute_lic(vfield=numpy.zeros((3, NUM_CELLS, NUM_CELLS)))
+
+    def test_rejects_mismatched_sfield(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            lic.compute_lic(
+                vfield=create_vfield(dtype=numpy.float64),
+                sfield_in=numpy.zeros((NUM_CELLS, NUM_CELLS + 1)),
+            )
+
+    def test_rejects_non_int_streamlength(
+        self,
+    ):
+        with self.assertRaises(TypeError):
+            lic.compute_lic(
+                vfield=create_vfield(dtype=numpy.float64),
+                streamlength=8.0,  # type: ignore
+            )
+
+    def test_rejects_unknown_backend(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            lic.compute_lic(
+                vfield=create_vfield(dtype=numpy.float64),
+                backend="python",
+            )
+
+    def test_postprocessing_rejects_short_streamlength(
+        self,
+    ):
+        with self.assertRaises(ValueError):
+            lic.compute_lic_with_postprocessing(
+                vfield=create_vfield(dtype=numpy.float64),
+                streamlength=4,
+                verbose=False,
+            )
+
+
+## } U-TEST

@@ -63,6 +63,12 @@ uv run demos/demo_lic.py
 
 A small price to pay for sanity! Alternatively, you can activate the environment with source `.venv/bin/activate` and run `python3 demos/demo_lic.py`.
 
+The unit tests run in a couple of seconds:
+
+```bash
+uv run pytest
+```
+
 #### 3. Use your local checkout from another project (optional):
 
 `uv sync` (step 2) already gives you an editable install inside this repo's own `.venv`, so edits are picked up immediately when you work from here. If you want to use this edited clone in a different project, you will need to install it as an editable dependency from that project:
@@ -170,6 +176,7 @@ LineIntegralConvolutions/  # project root
 │   ├── demo_lic.py  # simple demo
 │   ├── demo_seed_smoothing.py  # demo of how seed_smoothing_sigma affects LIC output
 │   └── demo_streamlength.py  # demo of how streamlength and postprocessing affect LIC output
+├── utests/  # unit tests, mirroring src/vegtamr/
 ├── gallery/  # reference images
 ├── pyproject.toml  # project metadata and dependencies
 ├── uv.lock  # lock file (used by uv to pin dependencies)

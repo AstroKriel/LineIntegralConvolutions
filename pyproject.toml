@@ -16,7 +16,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["basedpyright>=1.0"]
+dev = [
+  "basedpyright>=1.0",
+  "pytest>=9.2.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -25,11 +28,18 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/vegtamr"]
 
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["utests"]
+
 [tool.basedpyright]
-include = ["src", "demos"]
+include = ["src", "demos", "utests"]
 reportExplicitAny = "none"
 reportAny = "none"
 reportImplicitStringConcatenation = "none"
 reportImplicitOverride = "none"
 reportUnusedCallResult = "none"
 reportImportCycles = "none"
+reportUninitializedInstanceVariable = "none"  # false positive: pyright misses variables set in setUp()
+enableTypeIgnoreComments = true  # honour "# type: ignore" (basedpyright defaults to false)
+reportIgnoreCommentWithoutRule = "none"  # test files use bare "# type: ignore" intentionally
