@@ -12,11 +12,11 @@
 from pathlib import Path
 
 ## third-party
-import matplotlib.pyplot as mpl_plot
+from matplotlib import pyplot as mpl_plot
 
 ## local
 from vegtamr import lic
-from vegtamr.utils import vfields, plots
+from vegtamr.utils import plots, vfields
 
 ##
 ## === PROGRAM MAIN
@@ -24,9 +24,10 @@ from vegtamr.utils import vfields, plots
 
 
 def main() -> None:
+    mpl_plot.rcParams["text.usetex"] = True
     print("Running demo script...")
     num_cells = 500
-    vfield_config = vfields.vfield_swirls(
+    vfield_config = vfields.generate_swirls_vfield(
         num_cells=num_cells,
         num_swirls=4,
     )
@@ -37,12 +38,12 @@ def main() -> None:
     seed_smoothing_sigmas = [0.0, 1.0, 3.0]
     num_cols = len(seed_smoothing_sigmas)
     axis_length = 2.5
-    fig, axs_row = mpl_plot.subplots(
+    figure, axs_row = mpl_plot.subplots(
         nrows=1,
         ncols=num_cols,
         figsize=(num_cols * axis_length, axis_length),
     )
-    fig.subplots_adjust(wspace=0.05)
+    figure.subplots_adjust(wspace=0.05)
     print("Computing LIC...")
     for col_index, seed_smoothing_sigma in enumerate(seed_smoothing_sigmas):
         sfield = lic.compute_lic_with_postprocessing(
@@ -87,14 +88,14 @@ def main() -> None:
     )
     print("Saving figure...")
     script_dir = Path(__file__).parent
-    fig_path = script_dir / "effect_of_seed_smoothing.png"
-    fig.savefig(
-        fig_path,
+    figure_path = script_dir / "effect_of_seed_smoothing.png"
+    figure.savefig(
+        figure_path,
         dpi=300,
         bbox_inches="tight",
     )
-    mpl_plot.close(fig)
-    print("Saved:", fig_path)
+    mpl_plot.close(figure)
+    print("Saved:", figure_path)
 
 
 ##

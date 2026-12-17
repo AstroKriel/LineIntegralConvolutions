@@ -58,10 +58,10 @@ This will install dependencies listed in `pyproject.toml` into a virtual environ
 With `uv` you get clean package management and reproducibility, where the only trade-off is a few extra keystrokes when running scripts:
 
 ```bash
-uv run demos/demo-lic.py
+uv run demos/demo_lic.py
 ```
 
-A small price to pay for sanity! Alternatively, you can activate the environment with source `.venv/bin/activate` and run `python3 demos/demo-lic.py`.
+A small price to pay for sanity! Alternatively, you can activate the environment with source `.venv/bin/activate` and run `python3 demos/demo_lic.py`.
 
 #### 3. Use your local checkout from another project (optional):
 
@@ -79,13 +79,13 @@ Here’s a quick example:
 
 
 ```python
-import matplotlib.pyplot as mpl_plot
+from matplotlib import pyplot as mpl_plot
 from vegtamr import lic
-from vegtamr.utils import vfields, plots
+from vegtamr.utils import plots, vfields
 
 ## generate a sample vector field
 num_cells = 500
-vfield_config = vfields.vfield_swirls(num_cells)
+vfield_config = vfields.generate_swirls_vfield(num_cells)
 vfield = vfield_config.vfield
 streamlength = vfield_config.streamlength
 
@@ -101,7 +101,7 @@ sfield = lic.compute_lic_with_postprocessing(
 )
 
 ## and now plot!
-fig, ax = mpl_plot.subplots()
+figure, ax = mpl_plot.subplots()
 plots.plot_lic(
     ax=ax,
     sfield=sfield,
@@ -111,13 +111,13 @@ plots.plot_lic(
 mpl_plot.show()
 ```
 
-There are a number of parameters for you to experiment with; the effect of `streamlength` and postprocessing is demonstrated by `demos/demo-streamlength.py`, which produces the following image:
+There are a number of parameters for you to experiment with; the effect of `streamlength` and postprocessing is demonstrated by `demos/demo_streamlength.py`, which produces the following image:
 
 <img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/effect_of_streamlength.png" width="100%" />
 
 In practice you will want to choose a `streamlength` close to the correlation length (in cells) of the structures you are trying to highlight. Depending on the effect you're aiming for, you can also play around with turning on the highpass filter (`use_filter`), changing its size (`filter_sigma`; controls the thickness of tubes), and turning on intensity equalization (`use_equalize`).
 
-You can also control the width of the brush strokes by smoothing the initial field that seeds the LIC, via `seed_smoothing_sigma`; this is demonstrated by `demos/demo-seed-smoothing.py`, which produces the following image:
+You can also control the width of the brush strokes by smoothing the initial field that seeds the LIC, via `seed_smoothing_sigma`; this is demonstrated by `demos/demo_seed_smoothing.py`, which produces the following image:
 
 <img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/effect_of_seed_smoothing.png" width="100%" />
 
@@ -135,7 +135,7 @@ Both `compute_lic` and `compute_lic_with_postprocessing` take a `backend` argume
 | `python-multiprocessing` | interpreted Python | rows spread over a pool of processes |
 | `rust-serial` | pre-compiled Rust, via [rLIC](https://github.com/neutrinoceros/rLIC) | one at a time |
 
-The `python-*` backends share one streamline kernel (`_advect_streamlines.py`), so they give identical results. `rust-serial` uses its own kernel and gives a visibly different texture; the `python-*` backends are the more accurate choice for final figures. `demos/demo-backends.py` times one pass with every backend.
+The `python-*` backends share one streamline kernel (`_advect_streamlines.py`), so they give identical results. `rust-serial` uses its own kernel and gives a visibly different texture; the `python-*` backends are the more accurate choice for final figures. `demos/demo_backends.py` times one pass with every backend.
 
 ## File structure
 
@@ -161,10 +161,10 @@ LineIntegralConvolutions/  # project root
 │           ├── plots.py  # plotting helpers
 │           └── vfields.py  # example vector fields
 ├── demos/  # example scripts
-│   ├── demo-backends.py  # times one LIC pass with every backend
-│   ├── demo-lic.py  # simple demo
-│   ├── demo-streamlength.py  # demo of how streamlength and postprocessing affect LIC output
-│   └── demo-seed-smoothing.py  # demo of how seed_smoothing_sigma affects LIC output
+│   ├── demo_backends.py  # times one LIC pass with every backend
+│   ├── demo_lic.py  # simple demo
+│   ├── demo_seed_smoothing.py  # demo of how seed_smoothing_sigma affects LIC output
+│   └── demo_streamlength.py  # demo of how streamlength and postprocessing affect LIC output
 ├── gallery/  # reference images
 ├── pyproject.toml  # project metadata and dependencies
 ├── uv.lock  # lock file (used by uv to pin dependencies)

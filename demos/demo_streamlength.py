@@ -12,11 +12,11 @@
 from pathlib import Path
 
 ## third-party
-import matplotlib.pyplot as mpl_plot
+from matplotlib import pyplot as mpl_plot
 
 ## local
 from vegtamr import lic
-from vegtamr.utils import vfields, plots
+from vegtamr.utils import plots, vfields
 
 ##
 ## === HELPER FUNCTIONS
@@ -36,9 +36,10 @@ def format_for_latex(
 
 
 def main() -> None:
+    mpl_plot.rcParams["text.usetex"] = True
     print("Running demo script...")
     num_cells = 500
-    vfield_config = vfields.vfield_swirls(
+    vfield_config = vfields.generate_swirls_vfield(
         num_cells=num_cells,
         num_swirls=4,
     )
@@ -53,12 +54,12 @@ def main() -> None:
     ]
     num_cols = len(streamlengths)
     axis_length = 2.5
-    fig, axs_grid = mpl_plot.subplots(
+    figure, axs_grid = mpl_plot.subplots(
         nrows=3,
         ncols=num_cols,
         figsize=(num_cols * axis_length, 3 * axis_length),
     )
-    fig.subplots_adjust(
+    figure.subplots_adjust(
         wspace=0.05,
         hspace=0.05,
     )
@@ -96,10 +97,11 @@ def main() -> None:
             )
             if col_index == num_cols - 1:
                 if row_index < num_rows - 1:
-                    label = format_for_latex("a diverging") + "\n" + format_for_latex("cmap works best")
+                    palette_description = "a diverging"
                 else:
-                    label = format_for_latex("a dark skewed sequential") + "\n" + format_for_latex("cmap works best")
-                plots.add_cbar(
+                    palette_description = "a dark skewed sequential"
+                label = format_for_latex(palette_description) + "\n" + format_for_latex("cmap works best")
+                plots.add_colorbar(
                     ax=ax,
                     mappable=lic_image,
                     label=label,
@@ -139,14 +141,14 @@ def main() -> None:
     )
     print("Saving figure...")
     script_dir = Path(__file__).parent
-    fig_path = script_dir / "effect_of_streamlength.png"
-    fig.savefig(
-        fig_path,
+    figure_path = script_dir / "effect_of_streamlength.png"
+    figure.savefig(
+        figure_path,
         dpi=300,
         bbox_inches="tight",
     )
-    mpl_plot.close(fig)
-    print("Saved:", fig_path)
+    mpl_plot.close(figure)
+    print("Saved:", figure_path)
 
 
 ##

@@ -9,14 +9,14 @@
 ##
 
 ## stdlib
-import enum
+from enum import Enum
 
 ##
 ## === DATA TYPES
 ##
 
 
-class Backends(enum.StrEnum):
+class Backends(str, Enum):
     """Ways to compute one LIC pass, each named `<how the kernel runs>-<how pixels are scheduled>`."""
 
     PYTHON_SERIAL = "python-serial"

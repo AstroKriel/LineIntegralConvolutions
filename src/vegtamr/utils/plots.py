@@ -10,12 +10,13 @@
 
 ## third-party
 import matplotlib
-import matplotlib.colors as mpl_colors
 import numpy
-from matplotlib import axes as mpl_axes
-from matplotlib import rcParams as mpl_rcParams
 
-mpl_rcParams["text.usetex"] = True
+from matplotlib import axes as mpl_axes
+from matplotlib import cm as mpl_cm
+from matplotlib import colorbar as mpl_colorbar
+from matplotlib import colors as mpl_colors
+from matplotlib import image as mpl_image
 
 ##
 ## === HELPER FUNCTIONS
@@ -28,7 +29,13 @@ def _subset_cmap(
     cmap_range: tuple[float, float],
 ) -> mpl_colors.Colormap:
     base_cmap = matplotlib.colormaps[cmap_name]
-    sampled_colors = base_cmap(numpy.linspace(cmap_range[0], cmap_range[1], 256))
+    sampled_colors = base_cmap(
+        numpy.linspace(
+            cmap_range[0],
+            cmap_range[1],
+            256,
+        ),
+    )
     return mpl_colors.LinearSegmentedColormap.from_list(f"{cmap_name}_subset", sampled_colors, N=256)
 
 
@@ -44,12 +51,19 @@ def plot_lic(
     overlay_streamlines: bool = False,
     streamline_colour: str = "royalblue",
     streamline_alpha: float = 0.5,
-):
+) -> mpl_image.AxesImage:
     """Plot an already-computed LIC image `sfield`, optionally overlaid with streamlines from `vfield`."""
-    if bounds_rows is None: bounds_rows = (0.0, sfield.shape[0])
-    if bounds_cols is None: bounds_cols = (0.0, sfield.shape[1])
-    cmap = cmap_name
-    if cmap_range is not None: cmap = _subset_cmap(cmap_name=cmap_name, cmap_range=cmap_range)
+    if bounds_rows is None:
+        bounds_rows = (0.0, sfield.shape[0])
+    if bounds_cols is None:
+        bounds_cols = (0.0, sfield.shape[1])
+    if cmap_range is None:
+        cmap = cmap_name
+    else:
+        cmap = _subset_cmap(
+            cmap_name=cmap_name,
+            cmap_range=cmap_range,
+        )
     lic_image = ax.imshow(
         sfield,
         cmap=cmap,
@@ -84,38 +98,39 @@ def plot_lic(
     return lic_image
 
 
-def add_cbar(
-    ax,
+def add_colorbar(
+    ax: mpl_axes.Axes,
     *,
-    mappable,
+    mappable: mpl_cm.ScalarMappable,
     label: str | None = None,
     label_size: float = 10,
-    cbar_thickness: float = 0.1,
-    cbar_padding: float = 0.02,
-):
-    fig = ax.figure
+    colorbar_thickness: float = 0.1,
+    colorbar_padding: float = 0.02,
+) -> mpl_colorbar.Colorbar:
+    figure = ax.figure
     box = ax.get_position()
-    cbar_bounds = [
-        box.x1 + cbar_padding,
+    colorbar_bounds = (
+        box.x1 + colorbar_padding,
         box.y0,
-        box.width * cbar_thickness,
+        box.width * colorbar_thickness,
         box.height,
-    ]
-    ax_cbar = fig.add_axes(cbar_bounds)
-    cbar = fig.colorbar(
+    )
+    colorbar_ax = figure.add_axes(colorbar_bounds)
+    colorbar = figure.colorbar(
         mappable=mappable,
-        cax=ax_cbar,
+        cax=colorbar_ax,
         orientation="vertical",
     )
-    cbar.set_label(
-        label,
-        fontsize=label_size,
-        rotation=-90,
-        va="bottom",
-        ha="center",
-    )
-    cbar.ax.yaxis.set_ticks_position("right")
-    return cbar
+    if label is not None:
+        colorbar.set_label(
+            label,
+            fontsize=label_size,
+            rotation=-90,
+            va="bottom",
+            ha="center",
+        )
+    colorbar.ax.yaxis.set_ticks_position("right")
+    return colorbar
 
 
 ## } MODULE

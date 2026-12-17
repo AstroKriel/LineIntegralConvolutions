@@ -9,7 +9,9 @@
 ##
 
 ## stdlib
+import functools
 import multiprocessing
+
 from multiprocessing import shared_memory
 
 ## third-party
@@ -24,37 +26,38 @@ from vegtamr.lic import _advect_streamlines
 
 
 def _process_row(
-    row_index,
-    shm_vfield_name,
-    vfield_shape,
-    vfield_dtype,
-    shm_sfield_name,
-    sfield_shape,
-    sfield_dtype,
-    streamlength,
-    use_periodic_BCs,
-):
-    shm_vfield = shared_memory.SharedMemory(name=shm_vfield_name)
+    row_index: int,
+    *,
+    vfield_shared_memory_name: str,
+    vfield_shape: tuple[int, ...],
+    vfield_dtype: numpy.dtype,
+    sfield_shared_memory_name: str,
+    sfield_shape: tuple[int, ...],
+    sfield_dtype: numpy.dtype,
+    streamlength: int,
+    use_periodic_BCs: bool,
+) -> tuple[int, numpy.ndarray]:
+    vfield_shared_memory = shared_memory.SharedMemory(name=vfield_shared_memory_name)
     vfield = numpy.ndarray(
         vfield_shape,
         dtype=vfield_dtype,
-        buffer=shm_vfield.buf,
+        buffer=vfield_shared_memory.buf,
     )
-    shm_sfield = shared_memory.SharedMemory(name=shm_sfield_name)
+    sfield_shared_memory = shared_memory.SharedMemory(name=sfield_shared_memory_name)
     sfield_in = numpy.ndarray(
         sfield_shape,
         dtype=sfield_dtype,
-        buffer=shm_sfield.buf,
+        buffer=sfield_shared_memory.buf,
     )
     _, num_cols = vfield_shape[1], vfield_shape[2]
-    row_results = numpy.zeros(num_cols, dtype=numpy.float32)
+    row_sfield = numpy.zeros(num_cols, dtype=numpy.float32)
     for col_index in range(num_cols):
         forward_sum, forward_total = _advect_streamlines.advect_streamline(
             vfield=vfield,
             sfield_in=sfield_in,
             start_row=row_index,
             start_col=col_index,
-            dir_sgn=+1,
+            direction_sign=+1,
             streamlength=streamlength,
             use_periodic_BCs=use_periodic_BCs,
         )
@@ -63,19 +66,19 @@ def _process_row(
             sfield_in=sfield_in,
             start_row=row_index,
             start_col=col_index,
-            dir_sgn=-1,
+            direction_sign=-1,
             streamlength=streamlength,
             use_periodic_BCs=use_periodic_BCs,
         )
         total_sum = forward_sum + backward_sum
         total_weight = forward_total + backward_total
         if total_weight > 0.0:
-            row_results[col_index] = total_sum / total_weight
+            row_sfield[col_index] = total_sum / total_weight
         else:
-            row_results[col_index] = 0.0
-    shm_vfield.close()
-    shm_sfield.close()
-    return row_index, row_results
+            row_sfield[col_index] = 0.0
+    vfield_shared_memory.close()
+    sfield_shared_memory.close()
+    return row_index, row_sfield
 
 
 def compute_lic_pass(
@@ -88,51 +91,49 @@ def compute_lic_pass(
     """Row-parallel counterpart to `python_serial.compute_lic_pass`; interpreted, rows spread over a process pool."""
     _, num_rows, num_cols = vfield.shape
     sfield_out = numpy.zeros((num_rows, num_cols), dtype=numpy.float32)
-    shm_vfield = shared_memory.SharedMemory(
+    vfield_shared_memory = shared_memory.SharedMemory(
         create=True,
         size=vfield.nbytes,
     )
-    shm_vfield_arr = numpy.ndarray(
+    vfield_shared_array = numpy.ndarray(
         vfield.shape,
         dtype=vfield.dtype,
-        buffer=shm_vfield.buf,
+        buffer=vfield_shared_memory.buf,
     )
-    numpy.copyto(shm_vfield_arr, vfield)
-    shm_sfield = shared_memory.SharedMemory(
+    numpy.copyto(vfield_shared_array, vfield)
+    sfield_shared_memory = shared_memory.SharedMemory(
         create=True,
         size=sfield_in.nbytes,
     )
-    shm_sfield_arr = numpy.ndarray(
+    sfield_shared_array = numpy.ndarray(
         sfield_in.shape,
         dtype=sfield_in.dtype,
-        buffer=shm_sfield.buf,
+        buffer=sfield_shared_memory.buf,
     )
-    numpy.copyto(shm_sfield_arr, sfield_in)
+    numpy.copyto(sfield_shared_array, sfield_in)
     try:
+        process_row_fn = functools.partial(
+            _process_row,
+            vfield_shared_memory_name=vfield_shared_memory.name,
+            vfield_shape=vfield.shape,
+            vfield_dtype=vfield.dtype,
+            sfield_shared_memory_name=sfield_shared_memory.name,
+            sfield_shape=sfield_in.shape,
+            sfield_dtype=sfield_in.dtype,
+            streamlength=streamlength,
+            use_periodic_BCs=use_periodic_BCs,
+        )
         with multiprocessing.Pool(processes=multiprocessing.cpu_count()) as pool:
-            args = [
-                (
-                    row_index,
-                    shm_vfield.name,
-                    vfield.shape,
-                    vfield.dtype,
-                    shm_sfield.name,
-                    sfield_in.shape,
-                    sfield_in.dtype,
-                    streamlength,
-                    use_periodic_BCs,
-                ) for row_index in range(num_rows)
-            ]
             chunk_size = max(1, num_rows // (multiprocessing.cpu_count() * 8))
-            results = pool.starmap(_process_row, args, chunksize=chunk_size)
-            for row_index, row_data in results:
-                sfield_out[row_index] = row_data
+            processed_rows = pool.map(process_row_fn, range(num_rows), chunksize=chunk_size)
+            for row_index, row_sfield in processed_rows:
+                sfield_out[row_index] = row_sfield
     finally:
         ## ensure cleanup even if errors occur
-        shm_vfield.close()
-        shm_vfield.unlink()
-        shm_sfield.close()
-        shm_sfield.unlink()
+        vfield_shared_memory.close()
+        vfield_shared_memory.unlink()
+        sfield_shared_memory.close()
+        sfield_shared_memory.unlink()
     return sfield_out
 
 

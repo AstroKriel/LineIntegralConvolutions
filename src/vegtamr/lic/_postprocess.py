@@ -14,23 +14,32 @@ import numpy
 from scipy import ndimage as scipy_ndimage
 
 ##
-## === FUNCTIONS
+## === FILTER AND EQUALISE
 ##
+
 
 def filter_lowpass(
     sfield: numpy.ndarray,
+    *,
     sigma: float = 3.0,
 ) -> numpy.ndarray:
     return scipy_ndimage.gaussian_filter(sfield, sigma)
 
+
 def filter_highpass(
     sfield: numpy.ndarray,
+    *,
     sigma: float = 3.0,
 ) -> numpy.ndarray:
-    return sfield - filter_lowpass(sfield, sigma)
+    return sfield - filter_lowpass(
+        sfield=sfield,
+        sigma=sigma,
+    )
+
 
 def equalize_histogram(
     sfield: numpy.ndarray,
+    *,
     num_subregions_rows: int = 9,
     num_subregions_cols: int = 9,
     max_normalized_bincount: float = 0.01,

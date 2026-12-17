@@ -38,7 +38,7 @@ def _ensure_valid_lic_inputs(
         raise ValueError(f"`vfield` must have 2 components (in the first dimension); got `{num_vcomps}`.")
     if (sfield_in is not None) and (sfield_in.shape != (num_rows, num_cols)):
         raise ValueError(
-            f"`sfield_in` must have shape `({num_rows}, {num_cols})`; got `{sfield_in.shape}`."
+            f"`sfield_in` must have shape `({num_rows}, {num_cols})`; got `{sfield_in.shape}`.",
         )
     if (streamlength is not None) and (not isinstance(streamlength, int)):
         raise TypeError(f"`streamlength` must be an int; got `{type(streamlength).__name__}`.")
@@ -57,7 +57,11 @@ def _create_seed_sfield(
     if seed_smoothing_sigma is None:
         seed_smoothing_sigma = float(min(shape)) / 333
     if seed_smoothing_sigma > 0.0:
-        sfield_in = _postprocess.filter_lowpass(sfield_in, seed_smoothing_sigma).astype(vfield.dtype)
+        smoothed_sfield = _postprocess.filter_lowpass(
+            sfield=sfield_in,
+            sigma=seed_smoothing_sigma,
+        )
+        sfield_in = smoothed_sfield.astype(vfield.dtype)
     return sfield_in
 
 
@@ -91,7 +95,7 @@ def _compute_lic_pass(
             use_periodic_BCs=use_periodic_BCs,
         )
     else:
-        raise ValueError(f"no LIC pass is wired up for the `{backend}` backend.")
+        raise ValueError(f"no LIC pass is wired up for the `{backend.value}` backend.")
 
 
 ##
@@ -203,7 +207,7 @@ def compute_lic_with_postprocessing(
     elif streamlength < 5:
         raise ValueError(f"`streamlength` must be at least 5 pixels; got `{streamlength}`.")
     if verbose:
-        print(f"Computing the LIC with the `{resolved_backend}` backend.")
+        print(f"Computing the LIC with the `{resolved_backend.value}` backend.")
     sfield = sfield_in
     for _ in range(num_lic_passes):
         sfield = _compute_lic_pass(
@@ -214,7 +218,10 @@ def compute_lic_with_postprocessing(
             use_periodic_BCs=use_periodic_BCs,
         )
     if use_filter:
-        sfield = _postprocess.filter_highpass(sfield, sigma=filter_sigma)
+        sfield = _postprocess.filter_highpass(
+            sfield=sfield,
+            sigma=filter_sigma,
+        )
     if use_equalize:
         sfield = _postprocess.equalize_histogram(sfield)
     return sfield

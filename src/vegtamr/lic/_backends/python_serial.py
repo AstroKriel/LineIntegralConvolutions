@@ -39,7 +39,7 @@ def compute_lic_pass(
                 sfield_in=sfield_in,
                 start_row=row_index,
                 start_col=col_index,
-                dir_sgn=+1,
+                direction_sign=+1,
                 streamlength=streamlength,
                 use_periodic_BCs=use_periodic_BCs,
             )
@@ -48,7 +48,7 @@ def compute_lic_pass(
                 sfield_in=sfield_in,
                 start_row=row_index,
                 start_col=col_index,
-                dir_sgn=-1,
+                direction_sign=-1,
                 streamlength=streamlength,
                 use_periodic_BCs=use_periodic_BCs,
             )

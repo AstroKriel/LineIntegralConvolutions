@@ -15,7 +15,7 @@ import dataclasses
 import numpy
 
 ##
-## === DATA STRUCTURES
+## === DATA TYPES
 ##
 
 
@@ -35,7 +35,7 @@ class VectorFieldConfig:
 ##
 
 
-def vfield_lotka_volterra(
+def generate_lotka_volterra_vfield(
     num_cells: int,
 ) -> VectorFieldConfig:
     bounds_rows = (-3, 12)
@@ -46,9 +46,9 @@ def vfield_lotka_volterra(
     x_capacity = 8
     y_growth = 3
     y_decay = 2
-    vcomp_rows = grid_x * (1 - grid_x / x_capacity) - grid_y * grid_x / (1 + grid_x)
-    vcomp_cols = y_growth * grid_y * grid_x / (1 + grid_x) - y_decay * grid_y
-    vfield = numpy.array([vcomp_rows, vcomp_cols])
+    vcomp_cols = grid_x * (1 - grid_x / x_capacity) - grid_y * grid_x / (1 + grid_x)
+    vcomp_rows = y_growth * grid_y * grid_x / (1 + grid_x) - y_decay * grid_y
+    vfield = numpy.array([vcomp_cols, vcomp_rows])
     return VectorFieldConfig(
         name="lotka_volterra",
         vfield=vfield,
@@ -60,7 +60,7 @@ def vfield_lotka_volterra(
     )
 
 
-def vfield_flowers(
+def generate_flowers_vfield(
     num_cells: int,
 ) -> VectorFieldConfig:
     bounds_rows = (-10, 10)
@@ -68,9 +68,9 @@ def vfield_flowers(
     coords_row = numpy.linspace(bounds_rows[0], bounds_rows[1], num_cells)
     coords_col = numpy.linspace(bounds_cols[0], bounds_cols[1], num_cells)
     grid_x, grid_y = numpy.meshgrid(coords_col, coords_row, indexing="xy")
-    vcomp_rows = numpy.cos(0.5 * grid_x)
-    vcomp_cols = numpy.cos(0.5 * grid_y)
-    vfield = numpy.array([vcomp_rows, vcomp_cols])
+    vcomp_cols = numpy.cos(0.5 * grid_x)
+    vcomp_rows = numpy.cos(0.5 * grid_y)
+    vfield = numpy.array([vcomp_cols, vcomp_rows])
     return VectorFieldConfig(
         name="flowers",
         vfield=vfield,
@@ -82,7 +82,7 @@ def vfield_flowers(
     )
 
 
-def vfield_swirls(
+def generate_swirls_vfield(
     num_cells: int,
     *,
     num_swirls: float = 1,
@@ -92,9 +92,9 @@ def vfield_swirls(
     coords_row = numpy.linspace(bounds_rows[0], bounds_rows[1], num_cells)
     coords_col = numpy.linspace(bounds_cols[0], bounds_cols[1], num_cells)
     grid_x, grid_y = numpy.meshgrid(coords_col, coords_row, indexing="xy")
-    vcomp_rows = numpy.sin(num_swirls * (grid_y + grid_x) / (2 * numpy.pi))
-    vcomp_cols = numpy.cos(num_swirls * (grid_x - grid_y) / (2 * numpy.pi))
-    vfield = numpy.array([vcomp_rows, vcomp_cols])
+    vcomp_cols = numpy.sin(num_swirls * (grid_y + grid_x) / (2 * numpy.pi))
+    vcomp_rows = numpy.cos(num_swirls * (grid_x - grid_y) / (2 * numpy.pi))
+    vfield = numpy.array([vcomp_cols, vcomp_rows])
     return VectorFieldConfig(
         name="swirls",
         vfield=vfield,
@@ -106,7 +106,7 @@ def vfield_swirls(
     )
 
 
-def vfield_orszag_tang(
+def generate_orszag_tang_vfield(
     num_cells: int,
 ) -> VectorFieldConfig:
     bounds_rows = (0.0, 2 * numpy.pi)
@@ -114,9 +114,9 @@ def vfield_orszag_tang(
     coords_row = numpy.linspace(bounds_rows[0], bounds_rows[1], num_cells)
     coords_col = numpy.linspace(bounds_cols[0], bounds_cols[1], num_cells)
     grid_x, grid_y = numpy.meshgrid(coords_col, coords_row, indexing="xy")
-    vcomp_rows = -numpy.sin(grid_y)
-    vcomp_cols = numpy.sin(grid_x)
-    vfield = numpy.array([vcomp_rows, vcomp_cols])
+    vcomp_cols = -numpy.sin(grid_y)
+    vcomp_rows = numpy.sin(grid_x)
+    vfield = numpy.array([vcomp_cols, vcomp_rows])
     return VectorFieldConfig(
         name="orszag_tang",
         vfield=vfield,

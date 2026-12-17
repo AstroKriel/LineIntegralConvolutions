@@ -28,7 +28,7 @@ NUM_CELLS = 128
 
 
 def main() -> None:
-    vfield_config = vfields.vfield_swirls(num_cells=NUM_CELLS)
+    vfield_config = vfields.generate_swirls_vfield(num_cells=NUM_CELLS)
     print(f"Timing one LIC pass on a {NUM_CELLS}x{NUM_CELLS} grid with each backend...")
     for backend in lic.Backends:
         start_time = time.perf_counter()

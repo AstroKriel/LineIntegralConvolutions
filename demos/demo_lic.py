@@ -10,14 +10,15 @@
 
 ## stdlib
 import time
+
 from pathlib import Path
 
 ## third-party
-import matplotlib.pyplot as mpl_plot
+from matplotlib import pyplot as mpl_plot
 
 ## local
 from vegtamr import lic
-from vegtamr.utils import vfields, plots
+from vegtamr.utils import plots, vfields
 
 ##
 ## === PROGRAM MAIN
@@ -27,29 +28,29 @@ from vegtamr.utils import vfields, plots
 def main() -> None:
     print("Running demo script...")
     num_cells = 1000
-    vfield_config = vfields.vfield_swirls(num_cells=num_cells)
+    vfield_config = vfields.generate_swirls_vfield(num_cells=num_cells)
     vfield = vfield_config.vfield
     streamlength = vfield_config.streamlength
     bounds_rows = vfield_config.bounds_rows
     bounds_cols = vfield_config.bounds_cols
     vfield_name = vfield_config.name
-    ## apply the LIC multiple times: equivelant to applying several passes with a paint brush.
+    ## apply the LIC multiple times: equivalent to applying several passes with a paint brush.
     ## note: `backend` options are listed in `lic.Backends`
     print("Computing LIC...")
     start_time = time.perf_counter()
     sfield = lic.compute_lic_with_postprocessing(
-      vfield         = vfield,
-      streamlength   = streamlength,
-      num_lic_passes = 3,
-      use_filter     = True,
-      filter_sigma   = 5e-2 * num_cells, # approx width of LIC tubes
-      use_equalize   = True,
-      backend        = "rust-serial",
+        vfield=vfield,
+        streamlength=streamlength,
+        num_lic_passes=3,
+        use_filter=True,
+        filter_sigma=5e-2 * num_cells,  # approx width of LIC tubes
+        use_equalize=True,
+        backend="rust-serial",
     )
     elapsed_time = time.perf_counter() - start_time
     print(f"LIC execution took {elapsed_time:.3f} seconds.")
     print("Plotting data...")
-    fig, ax = mpl_plot.subplots()
+    figure, ax = mpl_plot.subplots()
     plots.plot_lic(
         ax=ax,
         sfield=sfield,
@@ -64,14 +65,14 @@ def main() -> None:
     )
     print("Saving figure...")
     script_dir = Path(__file__).parent
-    fig_path = script_dir / f"lic_{vfield_name}.png"
-    fig.savefig(
-        fig_path,
+    figure_path = script_dir / f"lic_{vfield_name}.png"
+    figure.savefig(
+        figure_path,
         dpi=300,
         bbox_inches="tight",
     )
-    mpl_plot.close(fig)
-    print("Saved:", fig_path)
+    mpl_plot.close(figure)
+    print("Saved:", figure_path)
 
 
 ##
