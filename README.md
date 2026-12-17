@@ -1,10 +1,12 @@
-# A library for generating Line Integral Convolutions
+# LineIntegralConvolutions (`vegtamr`; alias of Odin the Wanderer)
+
+A library for generating Line Integral Convolutions.
 
 | Platform | Name |
 |---|---|
 | [GitHub](https://github.com/AstroKriel/LineIntegralConvolutions) | `LineIntegralConvolutions` |
 | [PyPI](https://pypi.org/project/line-integral-convolutions/) | `line-integral-convolutions` |
-| Python (import) | `vegtamr` (Odin's alias while wandering Hel) |
+| Python (import) | `vegtamr` |
 
 Line Integral Convolutions (LICs) are an amazing way to visualise 2D vector fields, and are widely used in many different fields (e.g., weather modelling, plasma physics, etc.), however I couldn't find a simple, up-to-date implementation, so I wrote my own. I hope it can now also help you on your own vector field fueled journey!
 
@@ -18,7 +20,7 @@ Here is the LIC code applied to a couple of example vector fields:
 </div>
 
 
-## Getting setup
+## Getting set up
 
 You can now install the LIC package directly from [PyPI](https://pypi.org/project/line-integral-convolutions/) or clone the [Github](https://github.com/AstroKriel/LineIntegralConvolutions/) repository if you'd like to play around with the source code.
 
@@ -148,12 +150,12 @@ The `python-*` and `numba-*` backends share one streamline kernel (`_advect_stre
 
 The `numba-*` backends compile the kernel on their first call in each Python process (about a second per input dtype), so later calls in the same process start straight away. `numba-parallel` uses every core by default; set the `NUMBA_NUM_THREADS` environment variable to use fewer. To step through the kernel with a debugger, set `NUMBA_DISABLE_JIT=1` and it runs as plain Python. `demos/demo_backends.py` times one pass with every backend.
 
-## File structure
+## Project layout
 
 ```text
 LineIntegralConvolutions/  # project root
 ├── src/
-│   └── vegtamr/  # package root (named after Odin's alias, "Wanderer")
+│   └── vegtamr/  # package root
 │       ├── __init__.py
 │       ├── py.typed  # marker for type checkers (PEP 561)
 │       ├── lic/
