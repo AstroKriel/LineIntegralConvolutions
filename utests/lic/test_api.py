@@ -182,6 +182,30 @@ class TestComputeLic_Invariances(unittest.TestCase):
                     sfield,
                 )
 
+    def test_shifted_periodic_domain_gives_shifted_lic(
+        self,
+    ):
+        ## with periodic boundaries the domain has no edge, so rolling the inputs rolls the LIC, pixel for pixel
+        vfield = create_vfield(dtype=numpy.float64)
+        sfield_in = create_sfield(dtype=numpy.float64)
+        shift = (5, 11)
+        sfield = lic.compute_lic(
+            vfield=vfield,
+            sfield_in=sfield_in,
+            streamlength=STREAMLENGTH,
+            use_periodic_BCs=True,
+        )
+        shifted_sfield = lic.compute_lic(
+            vfield=numpy.roll(vfield, shift, axis=(1, 2)),
+            sfield_in=numpy.roll(sfield_in, shift, axis=(0, 1)),
+            streamlength=STREAMLENGTH,
+            use_periodic_BCs=True,
+        )
+        numpy.testing.assert_array_equal(
+            shifted_sfield,
+            numpy.roll(sfield, shift, axis=(0, 1)),
+        )
+
     def test_zero_field_returns_seed(
         self,
     ):
@@ -211,6 +235,17 @@ class TestComputeLic_InputValidation(unittest.TestCase):
     ):
         with self.assertRaises(ValueError):
             lic.compute_lic(vfield=numpy.zeros((3, NUM_CELLS, NUM_CELLS)))
+
+    def test_rejects_non_finite_vfield(
+        self,
+    ):
+        ## a single inf or NaN would otherwise corrupt the LIC without an error
+        for non_finite_value in (numpy.inf, -numpy.inf, numpy.nan):
+            with self.subTest(non_finite_value=non_finite_value):
+                vfield = create_vfield(dtype=numpy.float64)
+                vfield[0, 3, 5] = non_finite_value
+                with self.assertRaisesRegex(ValueError, r"index `\(0, 3, 5\)`"):
+                    lic.compute_lic(vfield=vfield)
 
     def test_rejects_mismatched_sfield(
         self,

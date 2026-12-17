@@ -43,6 +43,14 @@ def _ensure_valid_lic_inputs(
     num_vcomps, num_rows, num_cols = vfield.shape
     if num_vcomps != 2:
         raise ValueError(f"`vfield` must have 2 components (in the first dimension); got `{num_vcomps}`.")
+    vfield_is_finite = numpy.isfinite(vfield)
+    if not vfield_is_finite.all():
+        num_non_finite = int(vfield.size - numpy.count_nonzero(vfield_is_finite))
+        first_non_finite_index = tuple(int(_index) for _index in numpy.argwhere(~vfield_is_finite)[0])
+        raise ValueError(
+            f"`vfield` must be finite; got {num_non_finite} inf or NaN value(s), the first at index "
+            f"`{first_non_finite_index}`. Replace them first, e.g. with `numpy.nan_to_num`.",
+        )
     if (sfield_in is not None) and (sfield_in.shape != (num_rows, num_cols)):
         raise ValueError(
             f"`sfield_in` must have shape `({num_rows}, {num_cols})`; got `{sfield_in.shape}`.",
