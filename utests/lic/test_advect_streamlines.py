@@ -7,8 +7,12 @@
 ## stdlib
 import unittest
 
+from typing import Any
+
 ## third-party
 import numpy
+
+from numpy.typing import NDArray
 
 ## local
 from vegtamr.lic import _advect_streamlines
@@ -20,9 +24,9 @@ from vegtamr.lic import _advect_streamlines
 
 def compute_expected_uniform_lic(
     *,
-    sfield_in: numpy.ndarray,
+    sfield_in: NDArray[Any],
     streamlength: int,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """
     Return the LIC of `sfield_in` under a uniform field along the columns with periodic BCs: each row convolved with the
     taper weights, which a streamline steps through one cell at a time in both directions.
@@ -45,10 +49,10 @@ def compute_expected_uniform_lic(
 
 def compute_kernel_lic(
     *,
-    vfield: numpy.ndarray,
-    sfield_in: numpy.ndarray,
+    vfield: NDArray[Any],
+    sfield_in: NDArray[Any],
     streamlength: int,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     _, num_rows, num_cols = vfield.shape
     sfield_out = numpy.zeros((num_rows, num_cols))
     for row_index in range(num_rows):
@@ -76,7 +80,7 @@ class TestComputePixelIntensity_UniformField(unittest.TestCase):
     ):
         self.num_cells: int = 16
         self.streamlength: int = 5
-        self.sfield_in: numpy.ndarray = numpy.random.default_rng(0).random((self.num_cells, self.num_cells))
+        self.sfield_in: NDArray[Any] = numpy.random.default_rng(0).random((self.num_cells, self.num_cells))
 
     def test_field_along_cols_convolves_rows(
         self,

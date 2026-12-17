@@ -8,8 +8,13 @@
 ## === DEPENDENCIES
 ##
 
+## stdlib
+from typing import Any
+
 ## third-party
 import numpy
+
+from numpy.typing import NDArray
 
 ## local
 from vegtamr.lic import _postprocess
@@ -29,8 +34,8 @@ from vegtamr.lic._backends import (
 
 def _ensure_valid_lic_inputs(
     *,
-    vfield: numpy.ndarray,
-    sfield_in: numpy.ndarray | None,
+    vfield: NDArray[Any],
+    sfield_in: NDArray[Any] | None,
     streamlength: int | None,
 ) -> None:
     if vfield.ndim != 3:
@@ -48,8 +53,8 @@ def _ensure_valid_lic_inputs(
 
 def _normalise_vfield(
     *,
-    vfield: numpy.ndarray,
-) -> numpy.ndarray:
+    vfield: NDArray[Any],
+) -> NDArray[Any]:
     """Scale `vfield` to a peak magnitude of 1, so the stall threshold in the kernel holds for any field units."""
     peak_magnitude = numpy.max(
         numpy.hypot(
@@ -65,10 +70,10 @@ def _normalise_vfield(
 
 def _create_seed_sfield(
     *,
-    vfield: numpy.ndarray,
+    vfield: NDArray[Any],
     seed_sfield: int | None,
     seed_smoothing_sigma: float | None,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     shape = vfield.shape[1:]
     if seed_sfield is not None:
         numpy.random.seed(seed_sfield)
@@ -87,11 +92,11 @@ def _create_seed_sfield(
 def _compute_lic_pass(
     *,
     backend: backend_types.Backends,
-    vfield: numpy.ndarray,
-    sfield_in: numpy.ndarray,
+    vfield: NDArray[Any],
+    sfield_in: NDArray[Any],
     streamlength: int,
     use_periodic_BCs: bool,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     if backend is backend_types.Backends.PYTHON_SERIAL:
         return python_serial.compute_lic_pass(
             vfield=vfield,
@@ -137,15 +142,15 @@ def _compute_lic_pass(
 
 
 def compute_lic(
-    vfield: numpy.ndarray,
-    sfield_in: numpy.ndarray | None = None,
+    vfield: NDArray[Any],
+    sfield_in: NDArray[Any] | None = None,
     streamlength: int | None = None,
     *,
     seed_sfield: int | None = 42,
     seed_smoothing_sigma: float | None = None,
     use_periodic_BCs: bool = True,
     backend: str | backend_types.Backends = backend_types.Backends.NUMBA_PARALLEL,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """
     Compute one Line Integral Convolution (LIC) pass for `vfield`.
 
@@ -193,8 +198,8 @@ def compute_lic(
 
 
 def compute_lic_with_postprocessing(
-    vfield: numpy.ndarray,
-    sfield_in: numpy.ndarray | None = None,
+    vfield: NDArray[Any],
+    sfield_in: NDArray[Any] | None = None,
     streamlength: int | None = None,
     *,
     seed_sfield: int | None = 42,
@@ -206,7 +211,7 @@ def compute_lic_with_postprocessing(
     use_equalize: bool = True,
     backend: str | backend_types.Backends = backend_types.Backends.NUMBA_PARALLEL,
     verbose: bool = True,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """
     Compute LIC for `vfield` over `num_lic_passes` passes, with optional high-pass filtering and histogram equalisation.
 

@@ -13,9 +13,12 @@ import functools
 import multiprocessing
 
 from multiprocessing import shared_memory
+from typing import Any
 
 ## third-party
 import numpy
+
+from numpy.typing import NDArray
 
 ## local
 from vegtamr.lic import _advect_streamlines
@@ -30,13 +33,13 @@ def _process_row(
     *,
     vfield_shared_memory_name: str,
     vfield_shape: tuple[int, ...],
-    vfield_dtype: numpy.dtype,
+    vfield_dtype: numpy.dtype[Any],
     sfield_shared_memory_name: str,
     sfield_shape: tuple[int, ...],
-    sfield_dtype: numpy.dtype,
+    sfield_dtype: numpy.dtype[Any],
     streamlength: int,
     use_periodic_BCs: bool,
-) -> tuple[int, numpy.ndarray]:
+) -> tuple[int, NDArray[Any]]:
     vfield_shared_memory = shared_memory.SharedMemory(name=vfield_shared_memory_name)
     vfield = numpy.ndarray(
         vfield_shape,
@@ -66,12 +69,12 @@ def _process_row(
 
 
 def compute_lic_pass(
-    vfield: numpy.ndarray,
+    vfield: NDArray[Any],
     *,
-    sfield_in: numpy.ndarray,
+    sfield_in: NDArray[Any],
     streamlength: int,
     use_periodic_BCs: bool,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """Row-parallel counterpart to `python_serial.compute_lic_pass`; interpreted, rows spread over a process pool."""
     _, num_rows, num_cols = vfield.shape
     sfield_out = numpy.zeros((num_rows, num_cols), dtype=numpy.float32)

@@ -8,9 +8,14 @@
 ## === DEPENDENCIES
 ##
 
+## stdlib
+from typing import Any
+
 ## third-party
 import numpy
+
 from numba import extending as numba_extending
+from numpy.typing import NDArray
 
 ##
 ## === CONSTANTS
@@ -37,7 +42,7 @@ def taper_pixel_contribution(
 
 @numba_extending.register_jitable
 def interpolate_bilinear(
-    vfield: numpy.ndarray,
+    vfield: NDArray[Any],
     row: float,
     col: float,
 ) -> tuple[float, float]:
@@ -69,8 +74,8 @@ def interpolate_bilinear(
 
 @numba_extending.register_jitable
 def advect_streamline(
-    vfield: numpy.ndarray,
-    sfield_in: numpy.ndarray,
+    vfield: NDArray[Any],
+    sfield_in: NDArray[Any],
     start_row: int,
     start_col: int,
     direction_sign: int,
@@ -136,8 +141,8 @@ def advect_streamline(
 
 @numba_extending.register_jitable
 def compute_pixel_intensity(
-    vfield: numpy.ndarray,
-    sfield_in: numpy.ndarray,
+    vfield: NDArray[Any],
+    sfield_in: NDArray[Any],
     row_index: int,
     col_index: int,
     streamlength: int,

@@ -11,8 +11,12 @@
 ## stdlib
 import dataclasses
 
+from typing import Any
+
 ## third-party
 import numpy
+
+from numpy.typing import NDArray
 
 ##
 ## === DATA TYPES
@@ -22,7 +26,7 @@ import numpy
 @dataclasses.dataclass(frozen=True)
 class VectorFieldConfig:
     name: str
-    vfield: numpy.ndarray
+    vfield: NDArray[Any]
     streamlength: int
     num_rows: int
     num_cols: int

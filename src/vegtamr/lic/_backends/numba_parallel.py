@@ -8,9 +8,14 @@
 ## === DEPENDENCIES
 ##
 
+## stdlib
+from typing import Any
+
 ## third-party
 import numba
 import numpy
+
+from numpy.typing import NDArray
 
 ## local
 from vegtamr.lic import _advect_streamlines
@@ -27,9 +32,9 @@ from vegtamr.lic import _advect_streamlines
     cache=True,
 )
 def _loop_over_pixels(
-    vfield: numpy.ndarray,
-    sfield_in: numpy.ndarray,
-    sfield_out: numpy.ndarray,
+    vfield: NDArray[Any],
+    sfield_in: NDArray[Any],
+    sfield_out: NDArray[Any],
     streamlength: int,
     use_periodic_BCs: bool,
 ) -> None:
@@ -47,12 +52,12 @@ def _loop_over_pixels(
 
 
 def compute_lic_pass(
-    vfield: numpy.ndarray,
+    vfield: NDArray[Any],
     *,
-    sfield_in: numpy.ndarray,
+    sfield_in: NDArray[Any],
     streamlength: int,
     use_periodic_BCs: bool,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """
     Compiled counterpart to `python_multiprocessing.compute_lic_pass`; rows spread over threads that share memory. Set
     `NUMBA_NUM_THREADS` to limit the thread count. The first call per dtype compiles the kernel (a few seconds) and

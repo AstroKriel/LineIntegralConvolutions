@@ -32,6 +32,9 @@ packages = ["src/vegtamr"]
 pythonpath = ["src"]
 testpaths = ["utests"]
 
+[tool.ruff.lint.isort]
+lines-between-types = 1  # layout rule: blank line between `import` and `from` blocks
+
 [tool.basedpyright]
 include = ["src", "demos", "utests"]
 reportExplicitAny = "none"
@@ -40,6 +43,12 @@ reportImplicitStringConcatenation = "none"
 reportImplicitOverride = "none"
 reportUnusedCallResult = "none"
 reportImportCycles = "none"
+reportMissingTypeStubs = false  # third-party packages rarely ship stubs
+reportUnknownMemberType = "none"  # cascade from untyped third-party stubs
+reportUnknownVariableType = "none"  # cascade from untyped third-party stubs
+reportUnknownArgumentType = "none"  # cascade from untyped third-party stubs
+reportUnnecessaryIsInstance = "none"  # isinstance guards for runtime safety beyond what annotations enforce
+reportUnreachable = "none"  # paired with the above: guards after exhaustive isinstance chains appear unreachable to pyright
 reportUninitializedInstanceVariable = "none"  # false positive: pyright misses variables set in setUp()
 enableTypeIgnoreComments = true  # honour "# type: ignore" (basedpyright defaults to false)
 reportIgnoreCommentWithoutRule = "none"  # test files use bare "# type: ignore" intentionally

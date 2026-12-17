@@ -8,6 +8,9 @@
 ## === DEPENDENCIES
 ##
 
+## stdlib
+from typing import Any
+
 ## third-party
 import matplotlib
 import numpy
@@ -17,6 +20,7 @@ from matplotlib import cm as mpl_cm
 from matplotlib import colorbar as mpl_colorbar
 from matplotlib import colors as mpl_colors
 from matplotlib import image as mpl_image
+from numpy.typing import NDArray
 
 ##
 ## === HELPER FUNCTIONS
@@ -42,8 +46,8 @@ def _subset_cmap(
 def plot_lic(
     ax: mpl_axes.Axes,
     *,
-    sfield: numpy.ndarray,
-    vfield: numpy.ndarray,
+    sfield: NDArray[Any],
+    vfield: NDArray[Any],
     cmap_name: str = "pink",
     cmap_range: tuple[float, float] | None = None,
     bounds_rows: tuple[float, float] | None = None,

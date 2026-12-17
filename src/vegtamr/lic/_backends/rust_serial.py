@@ -8,9 +8,14 @@
 ## === DEPENDENCIES
 ##
 
+## stdlib
+from typing import Any
+
 ## third-party
 import numpy
 import rlic
+
+from numpy.typing import NDArray
 
 ##
 ## === CONVOLVE VIA RLIC
@@ -18,12 +23,12 @@ import rlic
 
 
 def compute_lic_pass(
-    vfield: numpy.ndarray,
+    vfield: NDArray[Any],
     *,
-    sfield_in: numpy.ndarray,
+    sfield_in: NDArray[Any],
     streamlength: int,
     use_periodic_BCs: bool,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """
     Perform one LIC pass via the pre-compiled Rust library `rLIC`: https://github.com/neutrinoceros/rLIC
 
@@ -40,7 +45,7 @@ def compute_lic_pass(
     else:
         boundaries = "closed"
     sfield_out = rlic.convolve(
-        sfield_in,  # pyright: ignore[reportArgumentType]
+        sfield_in,
         vfield[0],
         vfield[1],
         kernel=kernel,

@@ -7,8 +7,12 @@
 ## stdlib
 import unittest
 
+from typing import Any
+
 ## third-party
 import numpy
+
+from numpy.typing import NDArray
 
 ## local
 from vegtamr import lic
@@ -35,7 +39,7 @@ KERNEL_BACKENDS = [
 def create_vfield(
     *,
     dtype: type,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """Return a smooth periodic field with saddles and o-points, so streamlines curve in every direction."""
     coords = numpy.linspace(0.0, 2 * numpy.pi, NUM_CELLS, endpoint=False)
     x_grid, y_grid = numpy.meshgrid(coords, coords, indexing="xy")
@@ -51,7 +55,7 @@ def create_vfield(
 def create_sfield(
     *,
     dtype: type,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     return numpy.random.default_rng(0).random((NUM_CELLS, NUM_CELLS)).astype(dtype)
 
 

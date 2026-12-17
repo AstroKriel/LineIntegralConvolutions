@@ -8,8 +8,13 @@
 ## === DEPENDENCIES
 ##
 
+## stdlib
+from typing import Any
+
 ## third-party
 import numpy
+
+from numpy.typing import NDArray
 
 ## local
 from vegtamr.lic import _advect_streamlines
@@ -20,12 +25,12 @@ from vegtamr.lic import _advect_streamlines
 
 
 def compute_lic_pass(
-    vfield: numpy.ndarray,
+    vfield: NDArray[Any],
     *,
-    sfield_in: numpy.ndarray,
+    sfield_in: NDArray[Any],
     streamlength: int,
     use_periodic_BCs: bool,
-) -> numpy.ndarray:
+) -> NDArray[Any]:
     """
     Perform one Line Integral Convolution (LIC) pass over the entire domain by tracing streamlines from each pixel in
     both forward and backward directions along the vector field; interpreted, one pixel at a time.
