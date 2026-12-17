@@ -16,7 +16,7 @@ from numba import extending as numba_extending
 ## === CONSTANTS
 ##
 
-## a vector component smaller than this in magnitude counts as zero
+## a vector component smaller than this in magnitude counts as zero; `vfield` arrives scaled to a peak magnitude of 1
 EPSILON = 1e-12
 
 ##

@@ -46,6 +46,23 @@ def _ensure_valid_lic_inputs(
         raise TypeError(f"`streamlength` must be an int; got `{type(streamlength).__name__}`.")
 
 
+def _normalise_vfield(
+    *,
+    vfield: numpy.ndarray,
+) -> numpy.ndarray:
+    """Scale `vfield` to a peak magnitude of 1, so the stall threshold in the kernel holds for any field units."""
+    peak_magnitude = numpy.max(
+        numpy.hypot(
+            vfield[0],
+            vfield[1],
+        ),
+    )
+    if peak_magnitude > 0.0:
+        return vfield / peak_magnitude
+    else:
+        return vfield
+
+
 def _create_seed_sfield(
     *,
     vfield: numpy.ndarray,
@@ -160,9 +177,10 @@ def compute_lic(
         )
     if streamlength is None:
         streamlength = int(min(vfield.shape[1:]) // 4)
+    normalised_vfield = _normalise_vfield(vfield=vfield)
     return _compute_lic_pass(
         backend=resolved_backend,
-        vfield=vfield,
+        vfield=normalised_vfield,
         sfield_in=sfield_in,
         streamlength=streamlength,
         use_periodic_BCs=use_periodic_BCs,
@@ -224,11 +242,12 @@ def compute_lic_with_postprocessing(
         raise ValueError(f"`streamlength` must be at least 5 pixels; got `{streamlength}`.")
     if verbose:
         print(f"Computing the LIC with the `{resolved_backend.value}` backend.")
+    normalised_vfield = _normalise_vfield(vfield=vfield)
     sfield = sfield_in
     for _ in range(num_lic_passes):
         sfield = _compute_lic_pass(
             backend=resolved_backend,
-            vfield=vfield,
+            vfield=normalised_vfield,
             sfield_in=sfield,
             streamlength=streamlength,
             use_periodic_BCs=use_periodic_BCs,
