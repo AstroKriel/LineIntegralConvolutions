@@ -1,10 +1,14 @@
+## opens a pull request when an action used in .github/workflows/ has a new major version
+## major versions are where GitHub moves actions to a new Node runtime and retires the old one
+## Python dependencies are left out: the `lowest-versions` job tests their floors instead of raising them
+
 version: 2
 updates:
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directory: "/"  # Dependabot finds .github/workflows/ from the repo root
     schedule:
       interval: "monthly"
-    labels: []
+    labels: []  # otherwise Dependabot creates and applies its own labels
     ignore:
       - dependency-name: "*"
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]  # majors only

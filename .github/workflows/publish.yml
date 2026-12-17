@@ -1,3 +1,9 @@
+## builds the package and uploads it to PyPI when a version tag is pushed:
+##   git tag v<version> && git push origin v<version>
+## the tag should match `version` in pyproject.toml, and PyPI rejects a version it already has
+## uploads use PyPI Trusted Publishing, so no token is stored anywhere; the publisher entry on PyPI
+## names this file, the `pypi` environment, and AstroKriel/LineIntegralConvolutions, so renaming any breaks it
+
 name: publish
 
 on:
@@ -8,11 +14,11 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment: pypi
+    environment: pypi  # must match the environment in the PyPI publisher entry
     permissions:
-      id-token: write
+      id-token: write  # lets the job prove its identity to PyPI in exchange for a short-lived upload token
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv build
-      - run: uv publish
+      - run: uv build  # writes the wheel and source archive to dist/
+      - run: uv publish  # uploads dist/; detects the GitHub run and uses Trusted Publishing
