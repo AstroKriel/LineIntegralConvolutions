@@ -1,35 +1,41 @@
+## runs the checks that the `main` ruleset requires before a pull request can merge
+## job names (`tests (3.11)`, ..., `lowest-versions`) are listed in that ruleset; rename one there too
+
 name: tests
 
 on:
-  pull_request:
+  pull_request:  # every push to a pull request branch
   push:
     branches:
-      - main
+      - main  # again after each merge, so `main` itself is known to pass
 
 jobs:
+  ## the locked dev environment, on every supported Python version
   tests:
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
+      fail-fast: false  # finish every version even when one fails
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]  # match `requires-python` in pyproject.toml
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@v7  # copy the repo onto the runner
+      - uses: astral-sh/setup-uv@v10.4.2  # install uv; no floating major tags, so a full version
         with:
           python-version: ${{ matrix.python-version }}
-      - run: uv sync --locked
+      - run: uv sync --locked  # install exactly what uv.lock lists; fails if the lock is out of date
       - run: uv run pytest
       - run: uv run basedpyright
       - run: uv run ruff check
 
+  ## the lowest dependency versions pyproject.toml allows, so each `>=` floor is tested
   lowest-versions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.11"
-      - run: uv sync --upgrade --resolution lowest-direct
-      - run: uv pip list
-      - run: uv run --no-sync pytest
+          python-version: "3.11"  # the oldest supported version; old packages lack wheels for newer ones
+      - run: uv sync --upgrade --resolution lowest-direct  # `--upgrade` ignores the versions in uv.lock
+      - run: uv pip list  # record the versions tested in the log
+      - run: uv run --no-sync pytest  # `--no-sync` stops uv reinstalling from uv.lock
+      ## no type checking here: old libraries ship older type information that basedpyright rejects
