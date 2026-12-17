@@ -70,16 +70,16 @@ def main() -> None:
             rf"$\sigma_\mathrm{{seed}} = {seed_smoothing_sigma:.1f} \;\mathrm{{pixels}}$",
             fontsize=10,
         )
-    white_transparent_box = dict(
-        facecolor="white",
-        edgecolor="white",
-        boxstyle="round,pad=0.3",
-        alpha=0.75,
-    )
+    white_transparent_box = {
+        "facecolor": "white",
+        "edgecolor": "white",
+        "boxstyle": "round,pad=0.3",
+        "alpha": 0.75,
+    }
     axs_row[0].text(
         0.05,
         0.95,
-        r"$N_\mathrm{pixels} = %d$" % num_cells,
+        rf"$N_\mathrm{{pixels}} = {num_cells}$",
         ha="left",
         va="top",
         transform=axs_row[0].transAxes,

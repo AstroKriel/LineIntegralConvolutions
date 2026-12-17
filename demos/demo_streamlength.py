@@ -110,16 +110,16 @@ def main() -> None:
             rf"$L_\mathrm{{stream}} = {int(streamlength)} \;\mathrm{{pixels}}$",
             fontsize=10,
         )
-    white_transparent_box = dict(
-        facecolor="white",
-        edgecolor="white",
-        boxstyle="round,pad=0.3",
-        alpha=0.75,
-    )
+    white_transparent_box = {
+        "facecolor": "white",
+        "edgecolor": "white",
+        "boxstyle": "round,pad=0.3",
+        "alpha": 0.75,
+    }
     axs_grid[0, 0].text(
         0.05,
         0.95,
-        r"$N_\mathrm{pixels} = %d$" % num_cells,
+        rf"$N_\mathrm{{pixels}} = {num_cells}$",
         ha="left",
         va="top",
         transform=axs_grid[0, 0].transAxes,
