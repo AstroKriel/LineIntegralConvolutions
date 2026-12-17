@@ -24,10 +24,8 @@ from vegtamr.lic import _advect_streamlines
 ## === LOOP THROUGH THE DOMAIN SERIALLY
 ##
 
-## numba rejects keyword-only `*,`
 
-
-@numba.njit(cache=True)
+@numba.njit
 def _loop_over_pixels(
     vfield: NDArray[Any],
     sfield_in: NDArray[Any],
@@ -56,8 +54,8 @@ def compute_lic_pass(
     use_periodic_BCs: bool,
 ) -> NDArray[Any]:
     """
-    Compiled counterpart to `python_serial.compute_lic_pass`; one pixel at a time. The first call per dtype compiles
-    the kernel (a few seconds) and caches it on disk.
+    Compiled counterpart to `python_serial.compute_lic_pass`; one pixel at a time. The first call per dtype in each
+    process compiles the kernel (about a second).
     """
     _, num_rows, num_cols = vfield.shape
     sfield_out = numpy.zeros((num_rows, num_cols), dtype=numpy.float32)

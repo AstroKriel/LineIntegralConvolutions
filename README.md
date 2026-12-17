@@ -146,7 +146,7 @@ Both `compute_lic` and `compute_lic_with_postprocessing` take a `backend` argume
 
 The `python-*` and `numba-*` backends share one streamline kernel (`_advect_streamlines.py`), so they give identical results. `rust-serial` uses its own kernel and gives a visibly different texture.
 
-The `numba-*` backends compile the kernel on their first call (a few seconds per input dtype) and cache it on disk, so later calls start straight away. `numba-parallel` uses every core by default; set the `NUMBA_NUM_THREADS` environment variable to use fewer. To step through the kernel with a debugger, set `NUMBA_DISABLE_JIT=1` and it runs as plain Python. `demos/demo_backends.py` times one pass with every backend.
+The `numba-*` backends compile the kernel on their first call in each Python process (about a second per input dtype), so later calls in the same process start straight away. `numba-parallel` uses every core by default; set the `NUMBA_NUM_THREADS` environment variable to use fewer. To step through the kernel with a debugger, set `NUMBA_DISABLE_JIT=1` and it runs as plain Python. `demos/demo_backends.py` times one pass with every backend.
 
 ## File structure
 

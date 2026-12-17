@@ -29,8 +29,7 @@ EPSILON = 1e-12
 ##
 
 ## pixel (row, col) covers [row, row + 1) x [col, col + 1) and its value sits at the centre (row + 0.5, col + 0.5);
-## a streamline position is its pixel plus a fraction in [0, 1] along each axis, so crossing a face is exact
-## `register_jitable` runs these interpreted from python and compiled from numba; numba rejects keyword-only `*,`
+## a streamline position is its pixel plus a fraction in [0, 1] along each axis
 
 
 @numba_extending.register_jitable
@@ -140,7 +139,6 @@ def advect_streamline(
     weighted_sum = 0.0
     total_weight = 0.0
     num_rows, num_cols = vfield.shape[1], vfield.shape[2]
-    ## signed, since the prange index arrives unsigned and steps can go negative before wrapping
     row_index = numpy.int64(start_row)
     col_index = numpy.int64(start_col)
     row_fraction = 0.5
@@ -153,7 +151,6 @@ def advect_streamline(
         )
         weighted_sum += contribution_weight * sfield_in[row_index, col_index]
         total_weight += contribution_weight
-        ## bilinear interpolation (negligible performance hit compared to nearest neighbor)
         vfield_comp_col, vfield_comp_row = interpolate_bilinear(
             vfield=vfield,
             row=float(row_index) + row_fraction - 0.5,

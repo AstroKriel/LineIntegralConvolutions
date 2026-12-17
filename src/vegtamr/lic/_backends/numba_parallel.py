@@ -24,13 +24,8 @@ from vegtamr.lic import _advect_streamlines
 ## === SPREAD ROWS OVER THREADS
 ##
 
-## numba rejects keyword-only `*,`
 
-
-@numba.njit(
-    parallel=True,
-    cache=True,
-)
+@numba.njit(parallel=True)
 def _loop_over_pixels(
     vfield: NDArray[Any],
     sfield_in: NDArray[Any],
@@ -60,8 +55,8 @@ def compute_lic_pass(
 ) -> NDArray[Any]:
     """
     Compiled counterpart to `python_multiprocessing.compute_lic_pass`; rows spread over threads that share memory. Set
-    `NUMBA_NUM_THREADS` to limit the thread count. The first call per dtype compiles the kernel (a few seconds) and
-    caches it on disk.
+    `NUMBA_NUM_THREADS` to limit the thread count. The first call per dtype in each process compiles the kernel (about a
+    second).
     """
     _, num_rows, num_cols = vfield.shape
     sfield_out = numpy.zeros((num_rows, num_cols), dtype=numpy.float32)
