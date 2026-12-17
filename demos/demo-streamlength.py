@@ -74,7 +74,7 @@ def main() -> None:
                 filter_sigma=5e-2 * num_cells,
                 use_filter=use_filter,
                 use_equalize=use_equalize,
-                backend="rust",
+                backend="rust-serial",
                 verbose=False,
             )
             print(f"Plotting axs_grid[{row_index},{col_index}]")

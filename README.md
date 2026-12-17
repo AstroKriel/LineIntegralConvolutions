@@ -97,7 +97,7 @@ sfield = lic.compute_lic_with_postprocessing(
     use_filter=True,
     filter_sigma=5e-2 * num_cells,  # tube thickness
     use_equalize=True,
-    backend="rust",
+    backend="rust-serial",
 )
 
 ## and now plot!
@@ -125,6 +125,18 @@ By default `seed_smoothing_sigma` scales with the size of the domain, but you ar
 
 > **Note:** If you want a darker look without touching the underlying data, `plot_lic` also accepts `cmap_range`, e.g. `cmap_range=(0.0, 0.75)`; this restricts which portion of the colormap is used, so the full value range maps smoothly to the restricted color range without clipping.
 
+## Backends
+
+Both `compute_lic` and `compute_lic_with_postprocessing` take a `backend` argument. The default, `"rust-serial"`, is the fastest; the others are there to compare different ways of running the same LIC pass. Each backend is named `<how the kernel runs>-<how pixels are scheduled>`, and `lic.Backends` lists them all.
+
+| Backend | How the kernel runs | How pixels are scheduled |
+|---|---|---|
+| `python-serial` | interpreted Python | one at a time |
+| `python-multiprocessing` | interpreted Python | rows spread over a pool of processes |
+| `rust-serial` | pre-compiled Rust, via [rLIC](https://github.com/neutrinoceros/rLIC) | one at a time |
+
+The `python-*` backends share one streamline kernel (`_advect_streamlines.py`), so they give identical results. `rust-serial` uses its own kernel and gives a visibly different texture; the `python-*` backends are the more accurate choice for final figures. `demos/demo-backends.py` times one pass with every backend.
+
 ## File structure
 
 ```text
@@ -135,16 +147,21 @@ LineIntegralConvolutions/  # project root
 │       ├── py.typed  # marker for type checkers (PEP 561)
 │       ├── lic/
 │       │   ├── __init__.py
+│       │   ├── _advect_streamlines.py  # core algorithms
 │       │   ├── _api.py  # public-facing API
-│       │   ├── _core.py  # core algorithms
-│       │   ├── _parallel_by_row.py  # parallel implementation
 │       │   ├── _postprocess.py  # filtering + equalisation
-│       │   └── _serial.py  # serial implementation
+│       │   └── _backends/  # ways to compute one LIC pass
+│       │       ├── __init__.py
+│       │       ├── backend_types.py  # `Backends` options
+│       │       ├── python_multiprocessing.py  # interpreted, rows over a process pool
+│       │       ├── python_serial.py  # interpreted, one pixel at a time
+│       │       └── rust_serial.py  # adapter for rLIC
 │       └── utils/
 │           ├── __init__.py
 │           ├── plots.py  # plotting helpers
 │           └── vfields.py  # example vector fields
 ├── demos/  # example scripts
+│   ├── demo-backends.py  # times one LIC pass with every backend
 │   ├── demo-lic.py  # simple demo
 │   ├── demo-streamlength.py  # demo of how streamlength and postprocessing affect LIC output
 │   └── demo-seed-smoothing.py  # demo of how seed_smoothing_sigma affects LIC output

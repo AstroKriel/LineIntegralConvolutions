@@ -12,29 +12,29 @@
 import numpy
 
 ## local
-from vegtamr.lic import _core
+from vegtamr.lic import _advect_streamlines
 
 ##
 ## === LOOP THROUGH THE DOMAIN SERIALLY
 ##
 
 
-def compute_lic(
+def compute_lic_pass(
     vfield: numpy.ndarray,
     *,
     sfield_in: numpy.ndarray,
-    sfield_out: numpy.ndarray,
     streamlength: int,
     use_periodic_BCs: bool,
 ) -> numpy.ndarray:
     """
-    Perform a Line Integral Convolution (LIC) over the entire domain by tracing streamlines from each pixel in both
-    forward and backward directions along the vector field.
+    Perform one Line Integral Convolution (LIC) pass over the entire domain by tracing streamlines from each pixel in
+    both forward and backward directions along the vector field; interpreted, one pixel at a time.
     """
     _, num_rows, num_cols = vfield.shape
+    sfield_out = numpy.zeros((num_rows, num_cols), dtype=numpy.float32)
     for row_index in range(num_rows):
         for col_index in range(num_cols):
-            forward_sum, forward_total = _core.advect_streamline(
+            forward_sum, forward_total = _advect_streamlines.advect_streamline(
                 vfield=vfield,
                 sfield_in=sfield_in,
                 start_row=row_index,
@@ -43,7 +43,7 @@ def compute_lic(
                 streamlength=streamlength,
                 use_periodic_BCs=use_periodic_BCs,
             )
-            backward_sum, backward_total = _core.advect_streamline(
+            backward_sum, backward_total = _advect_streamlines.advect_streamline(
                 vfield=vfield,
                 sfield_in=sfield_in,
                 start_row=row_index,

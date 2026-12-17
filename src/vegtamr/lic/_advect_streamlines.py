@@ -12,6 +12,13 @@
 import numpy
 
 ##
+## === CONSTANTS
+##
+
+## a vector component smaller than this in magnitude counts as zero
+EPSILON = 1e-12
+
+##
 ## === LIC IMPLEMENTATION
 ##
 
@@ -90,13 +97,13 @@ def advect_streamline(
         vfield_comp_col *= dir_sgn
         vfield_comp_row *= dir_sgn
         ## skip if the field magnitude is zero: advection has halted
-        if abs(vfield_comp_row) < 1e-12 and abs(vfield_comp_col) < 1e-12: break
+        if abs(vfield_comp_row) < EPSILON and abs(vfield_comp_col) < EPSILON: break
         ## compute how long the streamline advects before it leaves the current cell region (divided by cell-centers)
-        if vfield_comp_row > 0.0: delta_time_row = (numpy.floor(row_float) + 1 - row_float) / vfield_comp_row
-        elif vfield_comp_row < 0.0: delta_time_row = (numpy.ceil(row_float) - 1 - row_float) / vfield_comp_row
+        if vfield_comp_row > EPSILON: delta_time_row = (numpy.floor(row_float) + 1 - row_float) / vfield_comp_row
+        elif vfield_comp_row < -EPSILON: delta_time_row = (numpy.ceil(row_float) - 1 - row_float) / vfield_comp_row
         else: delta_time_row = numpy.inf
-        if vfield_comp_col > 0.0: delta_time_col = (numpy.floor(col_float) + 1 - col_float) / vfield_comp_col
-        elif vfield_comp_col < 0.0: delta_time_col = (numpy.ceil(col_float) - 1 - col_float) / vfield_comp_col
+        if vfield_comp_col > EPSILON: delta_time_col = (numpy.floor(col_float) + 1 - col_float) / vfield_comp_col
+        elif vfield_comp_col < -EPSILON: delta_time_col = (numpy.ceil(col_float) - 1 - col_float) / vfield_comp_col
         else: delta_time_col = numpy.inf
         ## equivelant to a CFL condition
         time_step = min(delta_time_col, delta_time_row)

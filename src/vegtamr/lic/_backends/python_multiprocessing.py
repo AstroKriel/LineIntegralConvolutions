@@ -16,7 +16,7 @@ from multiprocessing import shared_memory
 import numpy
 
 ## local
-from vegtamr.lic import _core
+from vegtamr.lic import _advect_streamlines
 
 ##
 ## === LOOP THROUGH THE DOMAIN IN PARALLEL
@@ -49,7 +49,7 @@ def _process_row(
     _, num_cols = vfield_shape[1], vfield_shape[2]
     row_results = numpy.zeros(num_cols, dtype=numpy.float32)
     for col_index in range(num_cols):
-        forward_sum, forward_total = _core.advect_streamline(
+        forward_sum, forward_total = _advect_streamlines.advect_streamline(
             vfield=vfield,
             sfield_in=sfield_in,
             start_row=row_index,
@@ -58,7 +58,7 @@ def _process_row(
             streamlength=streamlength,
             use_periodic_BCs=use_periodic_BCs,
         )
-        backward_sum, backward_total = _core.advect_streamline(
+        backward_sum, backward_total = _advect_streamlines.advect_streamline(
             vfield=vfield,
             sfield_in=sfield_in,
             start_row=row_index,
@@ -69,22 +69,25 @@ def _process_row(
         )
         total_sum = forward_sum + backward_sum
         total_weight = forward_total + backward_total
-        row_results[col_index] = total_sum / total_weight if total_weight > 0 else 0.0
+        if total_weight > 0.0:
+            row_results[col_index] = total_sum / total_weight
+        else:
+            row_results[col_index] = 0.0
     shm_vfield.close()
     shm_sfield.close()
     return row_index, row_results
 
 
-def compute_lic(
+def compute_lic_pass(
     vfield: numpy.ndarray,
     *,
     sfield_in: numpy.ndarray,
-    sfield_out: numpy.ndarray,
     streamlength: int,
     use_periodic_BCs: bool,
 ) -> numpy.ndarray:
-    """Row-parallel counterpart to `_serial.compute_lic`, computed via multiprocessing."""
-    _, num_rows, _ = vfield.shape
+    """Row-parallel counterpart to `python_serial.compute_lic_pass`; interpreted, rows spread over a process pool."""
+    _, num_rows, num_cols = vfield.shape
+    sfield_out = numpy.zeros((num_rows, num_cols), dtype=numpy.float32)
     shm_vfield = shared_memory.SharedMemory(
         create=True,
         size=vfield.nbytes,

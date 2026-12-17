@@ -34,7 +34,7 @@ def main() -> None:
     bounds_cols = vfield_config.bounds_cols
     vfield_name = vfield_config.name
     ## apply the LIC multiple times: equivelant to applying several passes with a paint brush.
-    ## note: `backend` options include "python" (this project) or "rust" (10x faster; https://github.com/tlorach/rLIC)
+    ## note: `backend` options are listed in `lic.Backends`
     print("Computing LIC...")
     start_time = time.perf_counter()
     sfield = lic.compute_lic_with_postprocessing(
@@ -44,7 +44,7 @@ def main() -> None:
       use_filter     = True,
       filter_sigma   = 5e-2 * num_cells, # approx width of LIC tubes
       use_equalize   = True,
-      backend        = "rust",
+      backend        = "rust-serial",
     )
     elapsed_time = time.perf_counter() - start_time
     print(f"LIC execution took {elapsed_time:.3f} seconds.")
