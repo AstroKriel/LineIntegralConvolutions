@@ -21,14 +21,15 @@ from vegtamr import lic
 from vegtamr.utils import plots, vfields
 
 ##
-## === PROGRAM MAIN
+## === HELPER FUNCTIONS
 ##
 
 
-def main() -> None:
-    print("Running demo script...")
-    num_cells = 1000
-    vfield_config = vfields.generate_swirls_vfield(num_cells=num_cells)
+def render_lic_figure(
+    *,
+    vfield_config: vfields.VectorFieldConfig,
+    num_cells: int,
+) -> None:
     vfield = vfield_config.vfield
     streamlength = vfield_config.streamlength
     bounds_rows = vfield_config.bounds_rows
@@ -36,7 +37,7 @@ def main() -> None:
     vfield_name = vfield_config.name
     ## apply the LIC multiple times: equivalent to applying several passes with a paint brush.
     ## note: `backend` options are listed in `lic.Backends`
-    print("Computing LIC...")
+    print(f"Computing LIC for `{vfield_name}`...")
     start_time = time.perf_counter()
     sfield = lic.compute_lic_with_postprocessing(
         vfield=vfield,
@@ -72,6 +73,25 @@ def main() -> None:
     )
     mpl_plot.close(figure)
     print("Saved:", figure_path)
+
+
+##
+## === PROGRAM MAIN
+##
+
+
+def main() -> None:
+    print("Running demo script...")
+    num_cells = 1000
+    vfield_configs = [
+        vfields.generate_swirls_vfield(num_cells=num_cells),
+        vfields.generate_lotka_volterra_vfield(num_cells=num_cells),
+    ]
+    for vfield_config in vfield_configs:
+        render_lic_figure(
+            vfield_config=vfield_config,
+            num_cells=num_cells,
+        )
 
 
 ##
