@@ -136,19 +136,9 @@ Streamlines wrap around the domain edges by default (`use_periodic_BCs=True`), w
 
 ## Backends
 
-Both `compute_lic` and `compute_lic_with_postprocessing` take a `backend` argument. The default, `"numba-parallel"`, is the fastest; the others are there to compare different ways of running the same LIC pass. Each backend is named `<how the kernel runs>-<how pixels are scheduled>`, and `lic.Backends` lists them all.
+Both `compute_lic` and `compute_lic_with_postprocessing` take a `backend` argument, and `lic.Backends` lists the options. The default, `"numba-parallel"`, compiles the Python kernel with [Numba](https://numba.pydata.org/) and spreads the work over every core, which makes it the fastest. The others are there for comparison, including `"rust-serial"`, which runs the pre-compiled Rust kernel from [rLIC](https://github.com/neutrinoceros/rLIC) and gives a visibly different texture. `demos/demo_backends.py` times one pass with every backend.
 
-| Backend | How the kernel runs | How pixels are scheduled |
-|---|---|---|
-| `python-serial` | interpreted Python | one at a time |
-| `python-multiprocessing` | interpreted Python | rows spread over a pool of processes |
-| `numba-serial` | compiled from the Python kernel by [Numba](https://numba.pydata.org/) | one at a time |
-| `numba-parallel` | compiled from the Python kernel by [Numba](https://numba.pydata.org/) | rows spread over threads |
-| `rust-serial` | pre-compiled Rust, via [rLIC](https://github.com/neutrinoceros/rLIC) | one at a time |
-
-The `python-*` and `numba-*` backends share one streamline kernel (`_advect_streamlines.py`), so they give identical results. `rust-serial` uses its own kernel and gives a visibly different texture.
-
-The `numba-*` backends compile the kernel on their first call in each Python process (about a second per input dtype), so later calls in the same process start straight away. `numba-parallel` uses every core by default; set the `NUMBA_NUM_THREADS` environment variable to use fewer. To step through the kernel with a debugger, set `NUMBA_DISABLE_JIT=1` and it runs as plain Python. `demos/demo_backends.py` times one pass with every backend.
+> **Note:** The Numba backends compile the kernel on their first call in each Python process, which takes about a second. Set `NUMBA_NUM_THREADS` to limit how many cores `"numba-parallel"` uses.
 
 ## Project layout
 
@@ -164,13 +154,6 @@ LineIntegralConvolutions/  # project root
 │       │   ├── _api.py  # public-facing API
 │       │   ├── _postprocess.py  # filtering + equalisation
 │       │   └── _backends/  # ways to compute one LIC pass
-│       │       ├── __init__.py
-│       │       ├── backend_types.py  # `Backends` options
-│       │       ├── numba_parallel.py  # compiled, rows over threads
-│       │       ├── numba_serial.py  # compiled, one pixel at a time
-│       │       ├── python_multiprocessing.py  # interpreted, rows over a process pool
-│       │       ├── python_serial.py  # interpreted, one pixel at a time
-│       │       └── rust_serial.py  # adapter for rLIC
 │       └── utils/
 │           ├── __init__.py
 │           ├── plots.py  # plotting helpers
