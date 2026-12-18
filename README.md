@@ -1,4 +1,4 @@
-# LineIntegralConvolutions (`vegtamr`; alias of Odin the Wanderer)
+# LineIntegralConvolutions (`vegtamr`; alias for Odin the Wanderer)
 
 A library for generating Line Integral Convolutions.
 
