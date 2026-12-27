@@ -1,6 +1,6 @@
 # LineIntegralConvolutions (`vegtamr`; alias for Odin the Wanderer)
 
-A library for generating Line Integral Convolutions.
+Arrows and streamlines only show a vector field where they are drawn, so the structure between them is easily lost. A Line Integral Convolution (LIC) shows the field everywhere at once, by smearing noise along its streamlines, and is widely used in areas such as weather modelling and plasma physics. I could not find a simple, up-to-date implementation in Python, so I wrote `vegtamr`, which computes LICs of 2D vector fields on uniform grids and plots them.
 
 | Platform | Name |
 |---|---|
@@ -8,83 +8,52 @@ A library for generating Line Integral Convolutions.
 | [PyPI](https://pypi.org/project/line-integral-convolutions/) | `line-integral-convolutions` |
 | Python (import) | `vegtamr` |
 
-Line Integral Convolutions (LICs) are an amazing way to visualise 2D vector fields, and are widely used in many different fields (e.g., weather modelling, plasma physics, etc.), however I couldn't find a simple, up-to-date implementation, so I wrote my own. I hope it can now also help you on your own vector field fueled journey!
+A modified version of the Lotka-Volterra equations (left), and a pattern of swirls (right):
 
-Here is the LIC code applied to a couple of example vector fields:
-- Left: modified version of the Lotka-Volterra equations
-- Right: a swirling pattern
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/lic_lotka_volterra.png" width="49%" alt="LIC of the modified Lotka-Volterra equations" />
+  <img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/lic_swirls.png" width="49%" alt="LIC of a pattern of swirls" />
+</p>
 
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/lic_lotka_volterra.png" width="49%" />
-  <img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/lic_swirls.png" width="49%" />
-</div>
-
+---
 
 ## Getting set up
 
-You can now install the LIC package directly from [PyPI](https://pypi.org/project/line-integral-convolutions/) or clone the [Github](https://github.com/AstroKriel/LineIntegralConvolutions/) repository if you'd like to play around with the source code.
-
-### Option 1: Install from PyPI (for general use)
-
-If you only need to use the package, you can install it via `pip`:
+To use the library, install it from PyPI:
 
 ```bash
 pip install line-integral-convolutions
 ```
 
-After installing, import the library as follows:
-
-```python
-from vegtamr import lic
-```
-
-Inside this module, you will want to use the `lic.compute_lic_with_postprocessing` function. See below for details on how to get the most out of it.
-
-### Option 2: Clone the GitHub repository (for development)
-
-#### 1. Clone the repo:
+To run the demos or change the code, clone the repository and install it with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone git@github.com:AstroKriel/LineIntegralConvolutions.git
+git clone https://github.com/AstroKriel/LineIntegralConvolutions.git
 cd LineIntegralConvolutions
-```
-
-#### 2. Create a development environment with uv:
-
-```bash
 uv sync
 ```
 
-This will install dependencies listed in `pyproject.toml` into a virtual environment managed by `uv`.
+To use that clone from another project, run this from the other project:
 
-With `uv` you get clean package management and reproducibility, where the only trade-off is a few extra keystrokes when running scripts:
+```bash
+uv add --editable <path/to/LineIntegralConvolutions>
+```
+
+---
+
+## Quick start
+
+### Running the example
 
 ```bash
 uv run demos/demo_lic.py
 ```
 
-A small price to pay for sanity! Alternatively, you can activate the environment with source `.venv/bin/activate` and run `python3 demos/demo_lic.py`.
+This saves smaller versions of the two figures above in `demos/`.
 
-The unit tests run in a couple of seconds:
+### Using the interface
 
-```bash
-uv run pytest
-```
-
-#### 3. Use your local checkout from another project (optional):
-
-`uv sync` (step 2) already gives you an editable install inside this repo's own `.venv`, so edits are picked up immediately when you work from here. If you want to use this edited clone in a different project, you will need to install it as an editable dependency from that project:
-
-```bash
-uv add --editable /path/to/vegtamr
-```
-
-## Quick start
-
-`compute_lic_with_postprocessing` is the main entry point for generating LICs. It manages all the internal calls and offers optional postprocessing: filtering and intensity equalisation. In practice, this is the only function you’ll need to call!
-
-Here’s a quick example:
-
+`lic.compute_lic_with_postprocessing` is the main entry point. It computes the LIC, then sharpens it with a highpass filter and evens out its intensity:
 
 ```python
 from matplotlib import pyplot as mpl_plot
@@ -118,63 +87,57 @@ plots.plot_lic(
 mpl_plot.show()
 ```
 
-There are a number of parameters for you to experiment with; the effect of `streamlength` and postprocessing is demonstrated by `demos/demo_streamlength.py`, which produces the following image:
+Streamlines wrap around the edges of the domain by default, which suits periodic fields. If your field is not periodic, set `use_periodic_BCs=False`, which changes pixels within about one `streamlength` of an edge, as `demos/demo_boundaries.py` shows.
 
-<img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/effect_of_streamlength.png" width="100%" />
+> **Note:** for a darker look, pass `plot_lic` a `cmap_range` such as `(0.0, 0.75)`, which uses only that part of the colormap and does not clip the data.
 
-In practice you will want to choose a `streamlength` close to the correlation length (in cells) of the structures you are trying to highlight. Depending on the effect you're aiming for, you can also play around with turning on the highpass filter (`use_filter`), changing its size (`filter_sigma`; controls the thickness of tubes), and turning on intensity equalization (`use_equalize`).
+### Choosing the parameters
 
-You can also control the width of the brush strokes by smoothing the initial field that seeds the LIC, via `seed_smoothing_sigma`; this is demonstrated by `demos/demo_seed_smoothing.py`, which produces the following image:
+Choose a `streamlength` close to the correlation length, in cells, of the structures that you want to highlight. The highpass filter (`use_filter`) sets the thickness of the tubes through `filter_sigma`, and `use_equalize` evens out the intensity. `demos/demo_streamlength.py` compares these:
 
-<img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/effect_of_seed_smoothing.png" width="100%" />
+<img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/effect_of_streamlength.png" width="100%" alt="The effect of streamlength, filtering, and equalisation" />
 
-By default `seed_smoothing_sigma` scales with the size of the domain, but you are free to tweak the value as you please; note, pushing it too high starts to introduce artefacts near saddle points.
+The width of the brush strokes is set by `seed_smoothing_sigma`, which smooths the noise that seeds the LIC, and scales with the size of the domain by default. `demos/demo_seed_smoothing.py` compares three values:
 
-Streamlines wrap around the domain edges by default (`use_periodic_BCs=True`), which suits periodic fields like most turbulence simulations. If your field is not periodic, set `use_periodic_BCs=False` so streamlines stop at the edges instead of joining up with the opposite side. Only pixels within about one `streamlength` of an edge change; `demos/demo_boundaries.py` shows where.
+<img src="https://raw.githubusercontent.com/AstroKriel/LineIntegralConvolutions/refs/heads/main/gallery/effect_of_seed_smoothing.png" width="100%" alt="The effect of smoothing the seed" />
 
-> **Note:** If you want a darker look without touching the underlying data, `plot_lic` also accepts `cmap_range`, e.g. `cmap_range=(0.0, 0.75)`; this restricts which portion of the colormap is used, so the full value range maps smoothly to the restricted color range without clipping.
+> **Note:** a `seed_smoothing_sigma` that is too large introduces artefacts near saddle points.
 
-## Backends
+### Choosing a backend
 
-Both `compute_lic` and `compute_lic_with_postprocessing` take a `backend` argument, and `lic.Backends` lists the options. The default, `"numba-parallel"`, compiles the Python kernel with [Numba](https://numba.pydata.org/) and spreads the work over every core, which makes it the fastest. The others are there for comparison, including `"rust-serial"`, which runs the pre-compiled Rust kernel from [rLIC](https://github.com/neutrinoceros/rLIC) and gives a visibly different texture. `demos/demo_backends.py` times one pass with every backend.
+The default backend, `"numba-parallel"`, is the fastest, and uses every core unless you set `NUMBA_NUM_THREADS`. `lic.Backends` lists the others, which are there for comparison and are passed as `backend`. One of them, `"rust-serial"`, runs the kernel from [rLIC](https://github.com/neutrinoceros/rLIC) and gives a visibly different texture. `demos/demo_backends.py` times them all.
 
-> **Note:** The Numba backends compile the kernel on their first call in each Python process, which takes about a second. Set `NUMBA_NUM_THREADS` to limit how many cores `"numba-parallel"` uses.
+> **Note:** the Numba backends compile on their first call in each Python process, which takes about a second.
+
+---
+
+## Running the test suite
+
+```bash
+uv run pytest
+```
+
+---
 
 ## Project layout
 
 ```text
-LineIntegralConvolutions/  # project root
-├── src/
-│   └── vegtamr/  # package root
-│       ├── __init__.py
-│       ├── py.typed  # marker for type checkers (PEP 561)
-│       ├── lic/
-│       │   ├── __init__.py
-│       │   ├── _advect_streamlines.py  # core algorithms
-│       │   ├── _api.py  # public-facing API
-│       │   ├── _postprocess.py  # filtering + equalisation
-│       │   └── _backends/  # ways to compute one LIC pass
-│       └── utils/
-│           ├── __init__.py
-│           ├── plots.py  # plotting helpers
-│           └── vfields.py  # example vector fields
-├── demos/  # example scripts
-│   ├── demo_backends.py  # times one LIC pass with every backend
-│   ├── demo_boundaries.py  # demo of how periodic and open boundaries affect LIC output
-│   ├── demo_lic.py  # simple demo
-│   ├── demo_seed_smoothing.py  # demo of how seed_smoothing_sigma affects LIC output
-│   └── demo_streamlength.py  # demo of how streamlength and postprocessing affect LIC output
-├── utests/  # unit tests, mirroring src/vegtamr/
-├── gallery/  # reference images
-├── pyproject.toml  # project metadata and dependencies
-├── uv.lock  # lock file (used by uv to pin dependencies)
-├── LICENSE  # terms of use and distribution
-└── README.md  # this file
+LineIntegralConvolutions/
+├── src/vegtamr/
+│   ├── lic/  # the LIC, its backends, and the postprocessing
+│   └── utils/  # plotting, and example vector fields
+├── demos/  # scripts that show what each option does
+├── gallery/  # the figures above
+└── utests/  # unit tests
 ```
+
+---
 
 ## Acknowledgements
 
-Both the pre-compiled Rust LIC backend, [rLIC](https://github.com/neutrinoceros/rLIC), and the histogram-equalization backend, [ahe](https://github.com/neutrinoceros/ahe), were implemented by Dr. Clément Robert ([@neutrinoceros](https://github.com/neutrinoceros)). Special thanks also go to Dr. James Beattie ([@AstroJames](https://github.com/AstroJames)) for highlighting how iteration, high-pass filtering, and histogram normalisation improve the final result. Finally, Dr. Philip Mocz ([@pmocz](https://github.com/pmocz)) provided lots of helpful suggestions in restructuring and improving the codebase.
+Both the pre-compiled Rust LIC backend, [rLIC](https://github.com/neutrinoceros/rLIC), and the histogram-equalization backend, [ahe](https://github.com/neutrinoceros/ahe), were implemented by Dr. Clement Robert ([@neutrinoceros](https://github.com/neutrinoceros)). Special thanks also go to Dr. James Beattie ([@AstroJames](https://github.com/AstroJames)) for highlighting how iteration, high-pass filtering, and histogram normalisation improve the final result. Finally, Dr. Philip Mocz ([@pmocz](https://github.com/pmocz)) provided lots of helpful suggestions in restructuring and improving the codebase.
+
+---
 
 ## License
 
