@@ -19,6 +19,14 @@ from vegtamr import lic
 from vegtamr.utils import plots, vfields
 
 ##
+## === CONSTANTS
+##
+
+SAVE_TO_GALLERY = False  # `True` saves a larger version to `gallery/`
+OUTPUT_DIR = Path(__file__).parents[1] / "gallery" if SAVE_TO_GALLERY else Path(__file__).parent
+DPI = 300 if SAVE_TO_GALLERY else 150
+
+##
 ## === HELPER FUNCTIONS
 ##
 
@@ -139,11 +147,10 @@ def main() -> None:
         fontsize=10,
     )
     print("Saving figure...")
-    script_dir = Path(__file__).parent
-    figure_path = script_dir / "effect_of_streamlength.png"
+    figure_path = OUTPUT_DIR / "effect_of_streamlength.png"
     figure.savefig(
         figure_path,
-        dpi=300,
+        dpi=DPI,
         bbox_inches="tight",
     )
     mpl_plot.close(figure)

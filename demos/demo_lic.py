@@ -21,6 +21,15 @@ from vegtamr import lic
 from vegtamr.utils import plots, vfields
 
 ##
+## === CONSTANTS
+##
+
+SAVE_TO_GALLERY = False  # `True` saves a finer, larger version to `gallery/`
+OUTPUT_DIR = Path(__file__).parents[1] / "gallery" if SAVE_TO_GALLERY else Path(__file__).parent
+NUM_CELLS = 1000 if SAVE_TO_GALLERY else 500
+DPI = 300 if SAVE_TO_GALLERY else 150
+
+##
 ## === HELPER FUNCTIONS
 ##
 
@@ -28,7 +37,6 @@ from vegtamr.utils import plots, vfields
 def render_lic_figure(
     *,
     vfield_config: vfields.VectorFieldConfig,
-    num_cells: int,
 ) -> None:
     vfield = vfield_config.vfield
     streamlength = vfield_config.streamlength
@@ -44,7 +52,7 @@ def render_lic_figure(
         streamlength=streamlength,
         num_lic_passes=3,
         use_filter=True,
-        filter_sigma=5e-2 * num_cells,  # approx width of LIC tubes
+        filter_sigma=5e-2 * NUM_CELLS,  # approx width of LIC tubes
         use_equalize=True,
     )
     elapsed_time = time.perf_counter() - start_time
@@ -64,11 +72,10 @@ def render_lic_figure(
         streamline_alpha=0.75,
     )
     print("Saving figure...")
-    script_dir = Path(__file__).parent
-    figure_path = script_dir / f"lic_{vfield_name}.png"
+    figure_path = OUTPUT_DIR / f"lic_{vfield_name}.png"
     figure.savefig(
         figure_path,
-        dpi=300,
+        dpi=DPI,
         bbox_inches="tight",
     )
     mpl_plot.close(figure)
@@ -82,15 +89,13 @@ def render_lic_figure(
 
 def main() -> None:
     print("Running demo script...")
-    num_cells = 1000
     vfield_configs = [
-        vfields.generate_swirls_vfield(num_cells=num_cells),
-        vfields.generate_lotka_volterra_vfield(num_cells=num_cells),
+        vfields.generate_swirls_vfield(num_cells=NUM_CELLS),
+        vfields.generate_lotka_volterra_vfield(num_cells=NUM_CELLS),
     ]
     for vfield_config in vfield_configs:
         render_lic_figure(
             vfield_config=vfield_config,
-            num_cells=num_cells,
         )
 
 
