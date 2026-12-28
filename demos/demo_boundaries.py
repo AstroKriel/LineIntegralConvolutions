@@ -3,6 +3,11 @@
 ## This file is part of the "vegtamr" project.
 ## Copyright (c) 2025 Neco Kriel.
 ## Licensed under the MIT License. See LICENSE for details.
+"""
+Save a figure that compares periodic and open boundaries, for a field that is periodic and one that is not.
+
+Run it with `uv run demos/demo_boundaries.py`; the figure is saved next to it.
+"""
 
 ##
 ## === DEPENDENCIES

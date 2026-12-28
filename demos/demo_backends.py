@@ -3,6 +3,11 @@
 ## This file is part of the "vegtamr" project.
 ## Copyright (c) 2025 Neco Kriel.
 ## Licensed under the MIT License. See LICENSE for details.
+"""
+Time one LIC pass with each backend, on a small grid.
+
+Run it with `uv run demos/demo_backends.py`; it prints the times, and saves nothing.
+"""
 
 ##
 ## === DEPENDENCIES
