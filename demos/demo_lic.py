@@ -3,6 +3,11 @@
 ## This file is part of the "vegtamr" project.
 ## Copyright (c) 2025 Neco Kriel.
 ## Licensed under the MIT License. See LICENSE for details.
+"""
+Save a figure of the LIC of two vector fields: a pattern of swirls, and the modified Lotka-Volterra equations.
+
+Run it with `uv run demos/demo_lic.py`; the figures are saved next to it. To make the ones in `gallery/`, set `SAVE_TO_GALLERY` first.
+"""
 
 ##
 ## === DEPENDENCIES

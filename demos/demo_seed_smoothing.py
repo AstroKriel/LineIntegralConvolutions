@@ -3,6 +3,11 @@
 ## This file is part of the "vegtamr" project.
 ## Copyright (c) 2025 Neco Kriel.
 ## Licensed under the MIT License. See LICENSE for details.
+"""
+Save a figure that compares three amounts of smoothing of the noise that seeds the LIC, which sets the width of the brush strokes.
+
+Run it with `uv run demos/demo_seed_smoothing.py`, with LaTeX installed; the figure is saved next to it. To make the one in `gallery/`, set `SAVE_TO_GALLERY` first.
+"""
 
 ##
 ## === DEPENDENCIES

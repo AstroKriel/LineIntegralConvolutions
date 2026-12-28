@@ -3,6 +3,11 @@
 ## This file is part of the "vegtamr" project.
 ## Copyright (c) 2025 Neco Kriel.
 ## Licensed under the MIT License. See LICENSE for details.
+"""
+Save a figure that compares streamlengths, each with and without filtering and equalisation.
+
+Run it with `uv run demos/demo_streamlength.py`, with LaTeX installed; the figure is saved next to it. To make the one in `gallery/`, set `SAVE_TO_GALLERY` first.
+"""
 
 ##
 ## === DEPENDENCIES

@@ -39,12 +39,12 @@ lines-between-types = 1  # layout rule: blank line between `import` and `from` b
 
 [tool.basedpyright]
 include = ["src", "demos", "utests"]
-reportExplicitAny = "none"
-reportAny = "none"
-reportImplicitStringConcatenation = "none"
-reportImplicitOverride = "none"
-reportUnusedCallResult = "none"
-reportImportCycles = "none"
+reportExplicitAny = "none"  # numpy arrays of any dtype are `NDArray[Any]`
+reportAny = "none"  # cascade of the above
+reportImplicitStringConcatenation = "none"  # valid style for long error messages
+reportImplicitOverride = "none"  # too verbose to require @override on every override
+reportUnusedCallResult = "none"  # matplotlib calls are made for their side effects
+reportImportCycles = "none"  # the backends import from `vegtamr.lic`, whose `__init__.py` imports the API that uses them
 reportMissingTypeStubs = false  # third-party packages rarely ship stubs
 reportUnknownMemberType = "none"  # cascade from untyped third-party stubs
 reportUnknownVariableType = "none"  # cascade from untyped third-party stubs
