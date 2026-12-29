@@ -335,7 +335,7 @@ class TestComputeLic_InputValidation(unittest.TestCase):
         with self.assertRaises(TypeError):
             lic.compute_lic(
                 vfield=create_vfield(dtype=numpy.float64),
-                streamlength=8.0,  # type: ignore
+                streamlength=8.0,  # pyright: ignore[reportArgumentType]
             )
 
     def test_rejects_unknown_backend(
