@@ -9,6 +9,8 @@
 ##
 
 ## stdlib
+import typing
+
 from typing import Any
 
 ## third-party
@@ -28,6 +30,13 @@ from vegtamr.lic._backends import (
 )
 
 ##
+## === TYPE ALIASES
+##
+
+## how the grid axes of an array are ordered: "ij" is [row, col] and "xy" is [x, y], where x runs along columns
+DataFormat: typing.TypeAlias = typing.Literal["ij", "xy"]
+
+##
 ## === SHARED STEPS
 ##
 
@@ -37,10 +46,15 @@ def _ensure_valid_lic_inputs(
     vfield: NDArray[Any],
     sfield_in: NDArray[Any] | None,
     streamlength: int | None,
+    data_format: DataFormat,
 ) -> None:
+    valid_data_formats = typing.get_args(DataFormat)
+    if data_format not in valid_data_formats:
+        raise ValueError(f"`data_format` must be one of {list(valid_data_formats)}; got `{data_format}`.")
     if vfield.ndim != 3:
         raise ValueError(f"`vfield` must have 3 dimensions; got `{vfield.ndim}`.")
-    num_vcomps, num_rows, num_cols = vfield.shape
+    num_vcomps = vfield.shape[0]
+    grid_shape = vfield.shape[1:]
     if num_vcomps != 2:
         raise ValueError(f"`vfield` must have 2 components (in the first dimension); got `{num_vcomps}`.")
     vfield_is_finite = numpy.isfinite(vfield)
@@ -51,12 +65,20 @@ def _ensure_valid_lic_inputs(
             f"`vfield` must be finite; got {num_non_finite} inf or NaN value(s), the first at index "
             f"`{first_non_finite_index}`. Replace them first, e.g. with `numpy.nan_to_num`.",
         )
-    if (sfield_in is not None) and (sfield_in.shape != (num_rows, num_cols)):
+    if (sfield_in is not None) and (sfield_in.shape != grid_shape):
         raise ValueError(
-            f"`sfield_in` must have shape `({num_rows}, {num_cols})`; got `{sfield_in.shape}`.",
+            f"`sfield_in` must have shape `{grid_shape}`; got `{sfield_in.shape}`.",
         )
     if (streamlength is not None) and (not isinstance(streamlength, int)):
         raise TypeError(f"`streamlength` must be an int; got `{type(streamlength).__name__}`.")
+
+
+def _swap_grid_axes(
+    farray: NDArray[Any],
+) -> NDArray[Any]:
+    """Swap the last two axes, which turns [x, y] into [row, col] and back; the vector components keep their order."""
+    swapped_farray = numpy.swapaxes(farray, -2, -1)
+    return numpy.ascontiguousarray(swapped_farray)
 
 
 def _normalise_vfield(
@@ -157,6 +179,7 @@ def compute_lic(
     seed_sfield: int | None = 42,
     seed_smoothing_sigma: float | None = None,
     use_periodic_BCs: bool = True,
+    data_format: DataFormat = "ij",
     backend: str | backend_types.Backends = backend_types.Backends.NUMBA_PARALLEL,
 ) -> NDArray[Any]:
     """
@@ -173,6 +196,11 @@ def compute_lic(
     - `seed_smoothing_sigma`:
         widens the correlation length of the generated seed field (only used if `sfield_in` is `None`);
         defaults to 1/333 of the smallest domain dimension.
+    - `data_format`:
+        order of the grid axes in `vfield`, `sfield_in`, and the result. `"ij"` is [row, col], where rows run along y and
+        columns along x; `"xy"` is [x, y], so the shapes become `(2, num_cols, num_rows)` and `(num_cols, num_rows)`. The
+        vector components are ordered (x, y) either way. NumPy names these the other way around: `numpy.meshgrid` with
+        `indexing="ij"` gives arrays indexed [x, y].
     - `backend`:
         a `Backends` member or its value; see `Backends` for the options.
     """
@@ -180,8 +208,13 @@ def compute_lic(
         vfield=vfield,
         sfield_in=sfield_in,
         streamlength=streamlength,
+        data_format=data_format,
     )
     resolved_backend = backend_types.resolve_backend(backend)
+    if data_format == "xy":
+        vfield = _swap_grid_axes(vfield)
+        if sfield_in is not None:
+            sfield_in = _swap_grid_axes(sfield_in)
     if sfield_in is None:
         sfield_in = _create_seed_sfield(
             vfield=vfield,
@@ -191,13 +224,17 @@ def compute_lic(
     if streamlength is None:
         streamlength = int(min(vfield.shape[1:]) // 4)
     normalised_vfield = _normalise_vfield(vfield=vfield)
-    return _compute_lic_pass(
+    sfield = _compute_lic_pass(
         backend=resolved_backend,
         vfield=normalised_vfield,
         sfield_in=sfield_in,
         streamlength=streamlength,
         use_periodic_BCs=use_periodic_BCs,
     )
+    if data_format == "xy":
+        return _swap_grid_axes(sfield)
+    else:
+        return sfield
 
 
 ##
@@ -213,6 +250,7 @@ def compute_lic_with_postprocessing(
     seed_sfield: int | None = 42,
     seed_smoothing_sigma: float | None = None,
     use_periodic_BCs: bool = True,
+    data_format: DataFormat = "ij",
     num_lic_passes: int = 2,
     use_filter: bool = True,
     filter_sigma: float = 3.0,
@@ -234,6 +272,11 @@ def compute_lic_with_postprocessing(
         defaults to 1/333 of the smallest domain dimension.
     - `num_lic_passes`:
         each pass convolves the output of the previous one, like repeated strokes of a brush.
+    - `data_format`:
+        order of the grid axes in `vfield`, `sfield_in`, and the result. `"ij"` is [row, col], where rows run along y and
+        columns along x; `"xy"` is [x, y], so the shapes become `(2, num_cols, num_rows)` and `(num_cols, num_rows)`. The
+        vector components are ordered (x, y) either way. NumPy names these the other way around: `numpy.meshgrid` with
+        `indexing="ij"` gives arrays indexed [x, y].
     - `backend`:
         a `Backends` member or its value; see `Backends` for the options.
     """
@@ -241,8 +284,13 @@ def compute_lic_with_postprocessing(
         vfield=vfield,
         sfield_in=sfield_in,
         streamlength=streamlength,
+        data_format=data_format,
     )
     resolved_backend = backend_types.resolve_backend(backend)
+    if data_format == "xy":
+        vfield = _swap_grid_axes(vfield)
+        if sfield_in is not None:
+            sfield_in = _swap_grid_axes(sfield_in)
     if sfield_in is None:
         sfield_in = _create_seed_sfield(
             vfield=vfield,
@@ -272,7 +320,10 @@ def compute_lic_with_postprocessing(
         )
     if use_equalize:
         sfield = _postprocess.equalize_histogram(sfield)
-    return sfield
+    if data_format == "xy":
+        return _swap_grid_axes(sfield)
+    else:
+        return sfield
 
 
 ## } MODULE

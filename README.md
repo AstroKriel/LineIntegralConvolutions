@@ -91,6 +91,12 @@ Streamlines wrap around the edges of the domain by default, which suits periodic
 
 > **Note:** for a darker look, pass `plot_lic` a `cmap_range` such as `(0.0, 0.75)`, which uses only that part of the colormap and does not clip the data.
 
+### Matching the axis order of your array
+
+Arrays are read as `[row, col]` by default, where rows run along y and columns along x. If yours is indexed `[x, y]`, as simulation data often is, set `data_format="xy"`, and the LIC comes back as `[x, y]` too. The vector components are ordered (x, y) either way. An array read in the wrong order does not raise an error; its field lines come out mirrored about the diagonal.
+
+> **Note:** NumPy names these the other way around: `numpy.meshgrid` with `indexing="ij"` gives arrays indexed `[x, y]`, which need `data_format="xy"` here. `plot_lic` always reads `[row, col]`.
+
 ### Choosing the parameters
 
 Choose a `streamlength` close to the correlation length, in cells, of the structures that you want to highlight. The highpass filter (`use_filter`) sets the thickness of the tubes through `filter_sigma`, and `use_equalize` evens out the intensity. `demos/demo_streamlength.py` compares these:
