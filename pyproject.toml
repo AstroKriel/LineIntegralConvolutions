@@ -52,5 +52,3 @@ reportUnknownArgumentType = "none"  # cascade from untyped third-party stubs
 reportUnnecessaryIsInstance = "none"  # isinstance guards for runtime safety beyond what annotations enforce
 reportUnreachable = "none"  # paired with the above: guards after exhaustive isinstance chains appear unreachable to pyright
 reportUninitializedInstanceVariable = "none"  # false positive: pyright misses variables set in setUp()
-enableTypeIgnoreComments = true  # honour "# type: ignore" (basedpyright defaults to false)
-reportIgnoreCommentWithoutRule = "none"  # test files use bare "# type: ignore" intentionally
