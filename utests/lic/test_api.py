@@ -227,9 +227,11 @@ class TestComputeLic_DataFormat(unittest.TestCase):
     def setUp(
         self,
     ) -> None:
+        square_vfield = create_vfield(dtype=numpy.float64)
+        square_sfield = create_sfield(dtype=numpy.float64)
         ## fewer rows than columns, so a missed swap changes the shape
-        self.vfield_ij: NDArray[Any] = create_vfield(dtype=numpy.float64)[:, :24, :]
-        self.sfield_ij: NDArray[Any] = create_sfield(dtype=numpy.float64)[:24, :]
+        self.vfield_ij: NDArray[Any] = square_vfield[:, :24, :]
+        self.sfield_ij: NDArray[Any] = square_sfield[:24, :]
         self.vfield_xy: NDArray[Any] = numpy.swapaxes(self.vfield_ij, 1, 2)
 
     def test_both_formats_give_the_same_lic(
@@ -237,12 +239,16 @@ class TestComputeLic_DataFormat(unittest.TestCase):
     ) -> None:
         for compute_lic_fn in (lic.compute_lic, lic.compute_lic_with_postprocessing):
             for use_own_seed in (True, False):
-                with self.subTest(compute_lic_fn=compute_lic_fn.__name__, use_own_seed=use_own_seed):
-                    sfield_in_ij = None
-                    sfield_in_xy = None
+                with self.subTest(
+                    compute_lic_fn=compute_lic_fn.__name__,
+                    use_own_seed=use_own_seed,
+                ):
                     if use_own_seed:
                         sfield_in_ij = self.sfield_ij
                         sfield_in_xy = self.sfield_ij.T
+                    else:
+                        sfield_in_ij = None
+                        sfield_in_xy = None
                     lic_ij = compute_lic_fn(
                         vfield=self.vfield_ij,
                         sfield_in=sfield_in_ij,
@@ -261,16 +267,23 @@ class TestComputeLic_DataFormat(unittest.TestCase):
     ) -> None:
         vfield = numpy.zeros((2, NUM_CELLS, NUM_CELLS))
         vfield[0] = 1.0
-        for data_format, x_axis in (("ij", 1), ("xy", 0)):
+        x_axes: dict[lic.DataFormat, int] = {
+            "ij": 1,
+            "xy": 0,
+        }
+        for data_format, x_axis in x_axes.items():
+            y_axis = 1 - x_axis
             with self.subTest(data_format=data_format):
                 sfield = lic.compute_lic(
                     vfield=vfield,
                     streamlength=NUM_CELLS,
-                    data_format=data_format,  # type: ignore
+                    data_format=data_format,
                 )
-                variation_along_x = numpy.mean(numpy.abs(numpy.diff(sfield, axis=x_axis)))
-                variation_along_y = numpy.mean(numpy.abs(numpy.diff(sfield, axis=1 - x_axis)))
-                self.assertLess(variation_along_x, 0.5 * variation_along_y)
+                differences_along_x = numpy.diff(sfield, axis=x_axis)
+                differences_along_y = numpy.diff(sfield, axis=y_axis)
+                x_variation = numpy.mean(numpy.abs(differences_along_x))
+                y_variation = numpy.mean(numpy.abs(differences_along_y))
+                self.assertLess(x_variation, 0.5 * y_variation)
 
     def test_rejects_unknown_data_format(
         self,
@@ -278,7 +291,7 @@ class TestComputeLic_DataFormat(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "data_format"):
             lic.compute_lic(
                 vfield=self.vfield_ij,
-                data_format="yx",  # type: ignore
+                data_format="yx",  # pyright: ignore[reportArgumentType]
             )
 
 

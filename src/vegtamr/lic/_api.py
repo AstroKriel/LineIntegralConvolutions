@@ -30,11 +30,11 @@ from vegtamr.lic._backends import (
 )
 
 ##
-## === DATA TYPES
+## === TYPE ALIASES
 ##
 
 ## how the grid axes of an array are ordered: "ij" is [row, col] and "xy" is [x, y], where x runs along columns
-DataFormat = typing.Literal["ij", "xy"]
+DataFormat: typing.TypeAlias = typing.Literal["ij", "xy"]
 
 ##
 ## === SHARED STEPS
@@ -53,7 +53,8 @@ def _ensure_valid_lic_inputs(
         raise ValueError(f"`data_format` must be one of {list(valid_data_formats)}; got `{data_format}`.")
     if vfield.ndim != 3:
         raise ValueError(f"`vfield` must have 3 dimensions; got `{vfield.ndim}`.")
-    num_vcomps, *grid_shape = vfield.shape
+    num_vcomps = vfield.shape[0]
+    grid_shape = vfield.shape[1:]
     if num_vcomps != 2:
         raise ValueError(f"`vfield` must have 2 components (in the first dimension); got `{num_vcomps}`.")
     vfield_is_finite = numpy.isfinite(vfield)
@@ -64,9 +65,9 @@ def _ensure_valid_lic_inputs(
             f"`vfield` must be finite; got {num_non_finite} inf or NaN value(s), the first at index "
             f"`{first_non_finite_index}`. Replace them first, e.g. with `numpy.nan_to_num`.",
         )
-    if (sfield_in is not None) and (sfield_in.shape != tuple(grid_shape)):
+    if (sfield_in is not None) and (sfield_in.shape != grid_shape):
         raise ValueError(
-            f"`sfield_in` must have shape `{tuple(grid_shape)}`; got `{sfield_in.shape}`.",
+            f"`sfield_in` must have shape `{grid_shape}`; got `{sfield_in.shape}`.",
         )
     if (streamlength is not None) and (not isinstance(streamlength, int)):
         raise TypeError(f"`streamlength` must be an int; got `{type(streamlength).__name__}`.")
@@ -76,9 +77,8 @@ def _swap_grid_axes(
     farray: NDArray[Any],
 ) -> NDArray[Any]:
     """Swap the last two axes, which turns [x, y] into [row, col] and back; the vector components keep their order."""
-    return numpy.ascontiguousarray(
-        numpy.swapaxes(farray, -2, -1),
-    )
+    swapped_farray = numpy.swapaxes(farray, -2, -1)
+    return numpy.ascontiguousarray(swapped_farray)
 
 
 def _normalise_vfield(
@@ -233,7 +233,8 @@ def compute_lic(
     )
     if data_format == "xy":
         return _swap_grid_axes(sfield)
-    return sfield
+    else:
+        return sfield
 
 
 ##
@@ -321,7 +322,8 @@ def compute_lic_with_postprocessing(
         sfield = _postprocess.equalize_histogram(sfield)
     if data_format == "xy":
         return _swap_grid_axes(sfield)
-    return sfield
+    else:
+        return sfield
 
 
 ## } MODULE
