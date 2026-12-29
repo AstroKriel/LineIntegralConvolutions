@@ -222,6 +222,66 @@ class TestComputeLic_Invariances(unittest.TestCase):
         )
 
 
+class TestComputeLic_DataFormat(unittest.TestCase):
+
+    def setUp(
+        self,
+    ) -> None:
+        ## fewer rows than columns, so a missed swap changes the shape
+        self.vfield_ij: NDArray[Any] = create_vfield(dtype=numpy.float64)[:, :24, :]
+        self.sfield_ij: NDArray[Any] = create_sfield(dtype=numpy.float64)[:24, :]
+        self.vfield_xy: NDArray[Any] = numpy.swapaxes(self.vfield_ij, 1, 2)
+
+    def test_both_formats_give_the_same_lic(
+        self,
+    ) -> None:
+        for compute_lic_fn in (lic.compute_lic, lic.compute_lic_with_postprocessing):
+            for use_own_seed in (True, False):
+                with self.subTest(compute_lic_fn=compute_lic_fn.__name__, use_own_seed=use_own_seed):
+                    sfield_in_ij = None
+                    sfield_in_xy = None
+                    if use_own_seed:
+                        sfield_in_ij = self.sfield_ij
+                        sfield_in_xy = self.sfield_ij.T
+                    lic_ij = compute_lic_fn(
+                        vfield=self.vfield_ij,
+                        sfield_in=sfield_in_ij,
+                        streamlength=STREAMLENGTH,
+                    )
+                    lic_xy = compute_lic_fn(
+                        vfield=self.vfield_xy,
+                        sfield_in=sfield_in_xy,
+                        streamlength=STREAMLENGTH,
+                        data_format="xy",
+                    )
+                    numpy.testing.assert_array_equal(lic_xy, lic_ij.T)
+
+    def test_lines_follow_the_first_component_along_x(
+        self,
+    ) -> None:
+        vfield = numpy.zeros((2, NUM_CELLS, NUM_CELLS))
+        vfield[0] = 1.0
+        for data_format, x_axis in (("ij", 1), ("xy", 0)):
+            with self.subTest(data_format=data_format):
+                sfield = lic.compute_lic(
+                    vfield=vfield,
+                    streamlength=NUM_CELLS,
+                    data_format=data_format,  # type: ignore
+                )
+                variation_along_x = numpy.mean(numpy.abs(numpy.diff(sfield, axis=x_axis)))
+                variation_along_y = numpy.mean(numpy.abs(numpy.diff(sfield, axis=1 - x_axis)))
+                self.assertLess(variation_along_x, 0.5 * variation_along_y)
+
+    def test_rejects_unknown_data_format(
+        self,
+    ) -> None:
+        with self.assertRaisesRegex(ValueError, "data_format"):
+            lic.compute_lic(
+                vfield=self.vfield_ij,
+                data_format="yx",  # type: ignore
+            )
+
+
 class TestComputeLic_InputValidation(unittest.TestCase):
 
     def test_rejects_2d_vfield(
