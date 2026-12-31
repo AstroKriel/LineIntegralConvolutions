@@ -240,8 +240,8 @@ class TestComputeLic_DataFormat(unittest.TestCase):
         for compute_lic_fn in (lic.compute_lic, lic.compute_lic_with_postprocessing):
             for use_own_seed in (True, False):
                 with self.subTest(
-                    compute_lic_fn=compute_lic_fn.__name__,
-                    use_own_seed=use_own_seed,
+                        compute_lic_fn=compute_lic_fn.__name__,
+                        use_own_seed=use_own_seed,
                 ):
                     if use_own_seed:
                         sfield_in_ij = self.sfield_ij
