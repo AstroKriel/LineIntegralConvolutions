@@ -72,8 +72,8 @@ class TestComputeLic_BackendAgreement(unittest.TestCase):
         for dtype in (numpy.float32, numpy.float64):
             for use_periodic_BCs in (True, False):
                 with self.subTest(
-                        dtype=dtype.__name__,
-                        use_periodic_BCs=use_periodic_BCs,
+                    dtype=dtype.__name__,
+                    use_periodic_BCs=use_periodic_BCs,
                 ):
                     sfields = [
                         lic.compute_lic(
