@@ -99,9 +99,7 @@ def main() -> None:
         vfields.generate_lotka_volterra_vfield(num_cells=NUM_CELLS),
     ]
     for vfield_config in vfield_configs:
-        render_lic_figure(
-            vfield_config=vfield_config,
-        )
+        render_lic_figure(vfield_config=vfield_config)
 
 
 ##

@@ -72,8 +72,8 @@ class TestComputeLic_BackendAgreement(unittest.TestCase):
         for dtype in (numpy.float32, numpy.float64):
             for use_periodic_BCs in (True, False):
                 with self.subTest(
-                        dtype=dtype.__name__,
-                        use_periodic_BCs=use_periodic_BCs,
+                    dtype=dtype.__name__,
+                    use_periodic_BCs=use_periodic_BCs,
                 ):
                     sfields = [
                         lic.compute_lic(
@@ -240,8 +240,8 @@ class TestComputeLic_DataFormat(unittest.TestCase):
         for compute_lic_fn in (lic.compute_lic, lic.compute_lic_with_postprocessing):
             for use_own_seed in (True, False):
                 with self.subTest(
-                        compute_lic_fn=compute_lic_fn.__name__,
-                        use_own_seed=use_own_seed,
+                    compute_lic_fn=compute_lic_fn.__name__,
+                    use_own_seed=use_own_seed,
                 ):
                     if use_own_seed:
                         sfield_in_ij = self.sfield_ij

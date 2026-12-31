@@ -66,9 +66,7 @@ def _ensure_valid_lic_inputs(
             f"`{first_non_finite_index}`. Replace them first, e.g. with `numpy.nan_to_num`.",
         )
     if (sfield_in is not None) and (sfield_in.shape != grid_shape):
-        raise ValueError(
-            f"`sfield_in` must have shape `{grid_shape}`; got `{sfield_in.shape}`.",
-        )
+        raise ValueError(f"`sfield_in` must have shape `{grid_shape}`; got `{sfield_in.shape}`.")
     if (streamlength is not None) and (not isinstance(streamlength, int)):
         raise TypeError(f"`streamlength` must be an int; got `{type(streamlength).__name__}`.")
 
