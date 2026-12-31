@@ -84,12 +84,7 @@ def _normalise_vfield(
     vfield: NDArray[Any],
 ) -> NDArray[Any]:
     """Scale `vfield` to a peak magnitude of 1, so the stall threshold in the kernel holds for any field units."""
-    peak_magnitude = numpy.max(
-        numpy.hypot(
-            vfield[0],
-            vfield[1],
-        ),
-    )
+    peak_magnitude = numpy.max(numpy.hypot(vfield[0], vfield[1]))
     if peak_magnitude > 0.0:
         return vfield / peak_magnitude
     else:

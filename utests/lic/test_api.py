@@ -100,10 +100,7 @@ class TestComputeLic_BackendAgreement(unittest.TestCase):
             streamlength=STREAMLENGTH,
             backend=lic.Backends.RUST_SERIAL,
         )
-        self.assertEqual(
-            sfield.shape,
-            (NUM_CELLS, NUM_CELLS),
-        )
+        self.assertEqual(sfield.shape, (NUM_CELLS, NUM_CELLS))
         self.assertTrue(numpy.all(numpy.isfinite(sfield)))
 
 
@@ -139,10 +136,7 @@ class TestComputeLic_Invariances(unittest.TestCase):
         vfield = create_vfield(dtype=numpy.float64)
         sfield_in = create_sfield(dtype=numpy.float64)
         weak_vfield = vfield * 2.0**-42
-        self.assertLess(
-            numpy.max(numpy.abs(weak_vfield)),
-            1e-12,
-        )
+        self.assertLess(numpy.max(numpy.abs(weak_vfield)), 1e-12)
         numpy.testing.assert_array_equal(
             lic.compute_lic(
                 vfield=weak_vfield,
@@ -177,10 +171,7 @@ class TestComputeLic_Invariances(unittest.TestCase):
                     streamlength=STREAMLENGTH,
                     use_periodic_BCs=use_periodic_BCs,
                 )
-                numpy.testing.assert_array_equal(
-                    mirrored_sfield[::-1],
-                    sfield,
-                )
+                numpy.testing.assert_array_equal(mirrored_sfield[::-1], sfield)
 
     def test_shifted_periodic_domain_gives_shifted_lic(
         self,
@@ -201,10 +192,7 @@ class TestComputeLic_Invariances(unittest.TestCase):
             streamlength=STREAMLENGTH,
             use_periodic_BCs=True,
         )
-        numpy.testing.assert_array_equal(
-            shifted_sfield,
-            numpy.roll(sfield, shift, axis=(0, 1)),
-        )
+        numpy.testing.assert_array_equal(shifted_sfield, numpy.roll(sfield, shift, axis=(0, 1)))
 
     def test_zero_field_returns_seed(
         self,
@@ -216,10 +204,7 @@ class TestComputeLic_Invariances(unittest.TestCase):
             sfield_in=sfield_in,
             streamlength=STREAMLENGTH,
         )
-        numpy.testing.assert_array_equal(
-            sfield,
-            sfield_in.astype(numpy.float32),
-        )
+        numpy.testing.assert_array_equal(sfield, sfield_in.astype(numpy.float32))
 
 
 class TestComputeLic_DataFormat(unittest.TestCase):

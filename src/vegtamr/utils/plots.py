@@ -33,13 +33,7 @@ def _subset_cmap(
     cmap_range: tuple[float, float],
 ) -> mpl_colors.Colormap:
     base_cmap = matplotlib.colormaps[cmap_name]
-    sampled_colors = base_cmap(
-        numpy.linspace(
-            cmap_range[0],
-            cmap_range[1],
-            256,
-        ),
-    )
+    sampled_colors = base_cmap(numpy.linspace(cmap_range[0], cmap_range[1], 256))
     return mpl_colors.LinearSegmentedColormap.from_list(f"{cmap_name}_subset", sampled_colors, N=256)
 
 
