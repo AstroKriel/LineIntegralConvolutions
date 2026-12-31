@@ -94,12 +94,7 @@ def main() -> None:
             mappable=difference_image,
             label="absolute difference",
         )
-        axs_row[0].set_ylabel(
-            vfield_config.name.replace(
-                "_",
-                "-",
-            ),
-        )
+        axs_row[0].set_ylabel(vfield_config.name.replace("_", "-"))
     axs_grid[0, 0].set_title("use_periodic_BCs=True", fontsize=10)
     axs_grid[0, 1].set_title("use_periodic_BCs=False", fontsize=10)
     axs_grid[0, 2].set_title("where they differ", fontsize=10)

@@ -138,14 +138,8 @@ def main() -> None:
         transform=axs_grid[0, 0].transAxes,
         bbox=white_transparent_box,
     )
-    axs_grid[0, 0].set_ylabel(
-        format_for_latex("no post processing"),
-        fontsize=10,
-    )
-    axs_grid[1, 0].set_ylabel(
-        format_for_latex("highpass filter enabled"),
-        fontsize=10,
-    )
+    axs_grid[0, 0].set_ylabel(format_for_latex("no post processing"), fontsize=10)
+    axs_grid[1, 0].set_ylabel(format_for_latex("highpass filter enabled"), fontsize=10)
     axs_grid[2, 0].set_ylabel(
         format_for_latex("highpass filter enabled") + r" $\newline$ " +
         format_for_latex("histogram equalisation enabled"),

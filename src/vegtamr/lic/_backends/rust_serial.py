@@ -35,10 +35,8 @@ def compute_lic_pass(
     `rLIC` returns a weighted sum rather than a weighted mean, so the output is normalised by its peak magnitude.
     """
     kernel = 0.5 * (
-        1 + numpy.cos(
-            numpy.pi * numpy.arange(1 - streamlength, streamlength) / streamlength,
-            dtype=vfield.dtype,
-        )
+        1 +
+        numpy.cos(numpy.pi * numpy.arange(1 - streamlength, streamlength) / streamlength, dtype=vfield.dtype)
     )
     if use_periodic_BCs:
         boundaries = "periodic"

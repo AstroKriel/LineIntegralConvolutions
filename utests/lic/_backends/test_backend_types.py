@@ -21,19 +21,13 @@ class TestResolveBackend(unittest.TestCase):
         self,
     ):
         for backend in backend_types.Backends:
-            self.assertIs(
-                backend_types.resolve_backend(backend),
-                backend,
-            )
+            self.assertIs(backend_types.resolve_backend(backend), backend)
 
     def test_accepts_values(
         self,
     ):
         for backend in backend_types.Backends:
-            self.assertIs(
-                backend_types.resolve_backend(backend.value),
-                backend,
-            )
+            self.assertIs(backend_types.resolve_backend(backend.value), backend)
 
     def test_rejects_unknown_values(
         self,
